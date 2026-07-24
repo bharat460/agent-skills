@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mini Voxel Game</title>
+<style>
+  body { margin: 0; overflow: hidden; font-family: Arial, sans-serif; background: #87ceeb; }
+  #info {
+    position: fixed; top: 10px; left: 10px; color: #fff; font-size: 14px;
+    background: rgba(0,0,0,0.4); padding: 8px 12px; border-radius: 4px; line-height: 1.6;
+  }
+  #crosshair {
+    position: fixed; top: 50%; left: 50%; width: 18px; height: 18px;
+    transform: translate(-50%, -50%); pointer-events: none; display: none;
+  }
+  #crosshair::before, #crosshair::after {
+    content: ""; position: absolute; background: #fff;
+  }
+  #crosshair::before { left: 50%; top: 0; width: 2px; height: 100%; margin-left: -1px; }
+  #crosshair::after  { top: 50%; left: 0; height: 2px; width: 100%; margin-top: -1px; }
+  #start {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; background: rgba(0,0,0,0.55);
+    color: #fff; text-align: center; cursor: pointer;
+  }
+  #start h1 { font-size: 40px; margin: 0 0 10px; }
+  #start p { margin: 4px; opacity: 0.9; }
+  #palette { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+    display: none; gap: 6px; }
+  .p { width: 40px; height: 40px; border: 3px solid #fff; opacity: 0.6; }
+  .p.on { opacity: 1; border-color: #ffd24a; }
+</style>
+</head>
+<body>
+<div id="info">
+  WASD move · Space jump · Mouse look<br>
+  Left click break · Right click place<br>
+  Keys 1-4 choose block
+</div>
+<div id="crosshair"></div>
+<div id="palette"></div>
+<div id="start">
+  <h1>Mini Voxel Game</h1>
+  <p>A simple block sandbox built with Three.js.</p>
+  <p><b>Click to play</b></p>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
+
+// --- scene setup ---
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb, 20, 60);
+
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+const light = new THREE.DirectionalLight(0xffffff, 0.8);
+light.position.set(10, 20, 10);
+scene.add(light);
+
+// --- blocks ---
+const TYPES = {
+  1: { name: "Grass", color: 0x6ab04c },
+  2: { name: "Dirt",  color: 0x8a5a34 },
+  3: { name: "Stone", color: 0x9a9a9a },
+  4: { name: "Wood",  color: 0xb5854b },
+};
+let current = 1;
+
+const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+const mats = {};
+for (const t in TYPES) mats[t] = new THREE.MeshLambertMaterial({ color: TYPES[t].color });
+
+const blocks = new Map();               // "x,y,z" -> mesh
+const meshList = [];                    // for raycasting
+const key = (x, y, z) => `${x},${y},${z}`;
+
+function addBlock(x, y, z, type) {
+  if (blocks.has(key(x, y, z))) return;
+  const m = new THREE.Mesh(boxGeo, mats[type]);
+  m.position.set(x + 0.5, y + 0.5, z + 0.5);
+  m.userData = { x, y, z, type };
+  scene.add(m);
+  blocks.set(key(x, y, z), m);
+  meshList.push(m);
+}
+function removeBlock(m) {
+  const { x, y, z } = m.userData;
+  scene.remove(m);
+  blocks.delete(key(x, y, z));
+  meshList.splice(meshList.indexOf(m), 1);
+}
+const isSolid = (x, y, z) => blocks.has(key(x, y, z));
+
+// --- build a small world with a couple of gentle hills ---
+const SIZE = 24;
+for (let x = 0; x < SIZE; x++) {
+  for (let z = 0; z < SIZE; z++) {
+    const h = Math.round(2 + Math.sin(x * 0.4) * 1.2 + Math.cos(z * 0.35) * 1.2);
+    for (let y = 0; y <= h; y++) {
+      const type = y === h ? 1 : (y > h - 2 ? 2 : 3);
+      addBlock(x, y, z, type);
+    }
+  }
+}
+
+// --- controls & player ---
+const controls = new PointerLockControls(camera, renderer.domElement);
+const player = controls.getObject();
+player.position.set(SIZE / 2, 8, SIZE / 2);
+
+const start = document.getElementById("start");
+start.addEventListener("click", () => controls.lock());
+controls.addEventListener("lock", () => {
+  start.style.display = "none";
+  document.getElementById("crosshair").style.display = "block";
+  document.getElementById("palette").style.display = "flex";
+});
+controls.addEventListener("unlock", () => { start.style.display = "flex"; });
+
+const keys = {};
+addEventListener("keydown", (e) => {
+  keys[e.code] = true;
+  if (e.code.startsWith("Digit")) {
+    const n = +e.code.slice(5);
+    if (TYPES[n]) selectType(n);
+  }
+});
+addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+let velocityY = 0;
+let onGround = false;
+const EYE = 1.6;
+
+// simple AABB vs blocks
+function blocked(px, py, pz) {
+  const r = 0.3;
+  for (let x = Math.floor(px - r); x <= Math.floor(px + r); x++)
+    for (let z = Math.floor(pz - r); z <= Math.floor(pz + r); z++)
+      for (let y = Math.floor(py - EYE); y <= Math.floor(py - EYE + 1.7); y++)
+        if (isSolid(x, y, z)) return true;
+  return false;
+}
+
+function move(dt) {
+  const speed = 5;
+  const fwd = new THREE.Vector3();
+  camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
+  const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0));
+  const dir = new THREE.Vector3();
+  if (keys.KeyW) dir.add(fwd);
+  if (keys.KeyS) dir.sub(fwd);
+  if (keys.KeyD) dir.add(right);
+  if (keys.KeyA) dir.sub(right);
+  if (dir.lengthSq() > 0) dir.normalize().multiplyScalar(speed * dt);
+
+  const p = player.position;
+  if (!blocked(p.x + dir.x, p.y, p.z)) p.x += dir.x;
+  if (!blocked(p.x, p.y, p.z + dir.z)) p.z += dir.z;
+
+  velocityY -= 20 * dt;
+  if (keys.Space && onGround) { velocityY = 7; onGround = false; }
+  const ny = p.y + velocityY * dt;
+  if (!blocked(p.x, ny, p.z)) { p.y = ny; onGround = false; }
+  else { if (velocityY < 0) onGround = true; velocityY = 0; }
+  if (p.y < -10) { p.set(SIZE / 2, 8, SIZE / 2); velocityY = 0; }
+}
+
+// --- break / place ---
+const raycaster = new THREE.Raycaster();
+const center = new THREE.Vector2(0, 0);
+
+renderer.domElement.addEventListener("mousedown", (e) => {
+  if (!controls.isLocked) return;
+  raycaster.setFromCamera(center, camera);
+  const hits = raycaster.intersectObjects(meshList);
+  if (!hits.length || hits[0].distance > 7) return;
+  const hit = hits[0];
+
+  if (e.button === 0) {            // break
+    removeBlock(hit.object);
+  } else if (e.button === 2) {     // place
+    const n = hit.face.normal;
+    const b = hit.object.userData;
+    addBlock(b.x + n.x, b.y + n.y, b.z + n.z, current);
+  }
+});
+addEventListener("contextmenu", (e) => e.preventDefault());
+
+// --- palette UI ---
+const palette = document.getElementById("palette");
+for (const t in TYPES) {
+  const el = document.createElement("div");
+  el.className = "p" + (t == current ? " on" : "");
+  el.style.background = "#" + TYPES[t].color.toString(16).padStart(6, "0");
+  el.title = TYPES[t].name;
+  palette.appendChild(el);
+}
+function selectType(n) {
+  current = n;
+  [...palette.children].forEach((el, i) => el.classList.toggle("on", i + 1 === n));
+}
+
+// --- loop ---
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (controls.isLocked) move(dt);
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

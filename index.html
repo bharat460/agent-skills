@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Project Hub — everything we built</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e0e12; --card:#17171e; --card-2:#1c1c25; --line:rgba(255,255,255,.09);
+    --line-2:rgba(255,255,255,.16); --text:#eceaf2; --muted:#9a97a8;
+    --accent:#8b7bff; --accent-2:#c04bff;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f4f3f8; --card:#ffffff; --card-2:#fbfaff; --line:rgba(20,16,40,.10);
+      --line-2:rgba(20,16,40,.18); --text:#1a1726; --muted:#6a6580; }
+  }
+  :root[data-theme="dark"]{ --bg:#0e0e12; --card:#17171e; --card-2:#1c1c25;
+    --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16); --text:#eceaf2; --muted:#9a97a8; }
+  :root[data-theme="light"]{ --bg:#f4f3f8; --card:#ffffff; --card-2:#fbfaff;
+    --line:rgba(20,16,40,.10); --line-2:rgba(20,16,40,.18); --text:#1a1726; --muted:#6a6580; }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);
+    font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.6;
+    -webkit-font-smoothing:antialiased;min-height:100vh}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+
+  /* hero */
+  header{position:relative;overflow:hidden;padding:80px 0 44px;text-align:center}
+  header::before{content:"";position:absolute;top:-40%;left:50%;transform:translateX(-50%);
+    width:680px;height:680px;
+    background:radial-gradient(circle,rgba(139,123,255,.22),transparent 62%);
+    filter:blur(20px);z-index:-1}
+  .kick{font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--accent)}
+  h1{font-size:clamp(2rem,5.5vw,3.4rem);letter-spacing:-.02em;font-weight:700;margin:.4em 0 .3em}
+  h1 span{background:linear-gradient(120deg,var(--accent),var(--accent-2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  header p{color:var(--muted);max-width:46ch;margin:0 auto;font-size:1.05rem}
+
+  /* groups */
+  .group{padding:8px 0 40px}
+  .group-head{display:flex;align-items:baseline;gap:14px;margin:34px 0 18px;
+    padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .group-head h2{font-size:1.25rem;font-weight:600;letter-spacing:-.01em}
+  .group-head .n{font-family:"Space Mono",monospace;font-size:.75rem;color:var(--muted)}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+
+  .card{position:relative;display:flex;flex-direction:column;gap:8px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:22px 22px 20px;transition:transform .18s ease,border-color .18s ease,background .18s}
+  .card:hover{transform:translateY(-4px);border-color:var(--line-2);background:var(--card-2)}
+  .card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .swatch{width:100%;height:96px;border-radius:9px;margin-bottom:6px;overflow:hidden;
+    border:1px solid var(--line);position:relative}
+  .badge{position:absolute;top:12px;right:14px;font-family:"Space Mono",monospace;
+    font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;
+    border-radius:999px;border:1px solid var(--line-2);color:var(--muted);
+    background:color-mix(in srgb,var(--card) 70%,transparent)}
+  .badge.skill{color:#0e0e12;background:linear-gradient(120deg,var(--accent),var(--accent-2));
+    border-color:transparent;font-weight:700}
+  .card h3{font-size:1.15rem;font-weight:600}
+  .card p{color:var(--muted);font-size:.94rem}
+  .go{margin-top:6px;font-family:"Space Mono",monospace;font-size:.78rem;color:var(--accent);
+    display:inline-flex;align-items:center;gap:.5em}
+  .go .a{transition:transform .18s ease}
+  .card:hover .go .a{transform:translateX(4px)}
+
+  /* swatch fills */
+  .sw-alonzo{background:
+    radial-gradient(90% 120% at 70% 30%,rgba(247,148,29,.5),transparent 60%),
+    linear-gradient(135deg,#16100d,#2a201a)}
+  .sw-alonzo .delta{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
+    width:0;height:0;border-left:26px solid transparent;border-right:26px solid transparent;
+    border-bottom:46px solid transparent;
+    background:linear-gradient(135deg,#b41e24,#f7941d);
+    clip-path:polygon(50% 0,100% 100%,0 100%);width:52px;height:46px;border:0;
+    filter:drop-shadow(0 6px 16px rgba(228,73,28,.5))}
+  .sw-voxel{background:linear-gradient(180deg,#8fc6ff 0 55%,#6aa5e6 55% 100%);
+    background-size:100% 100%}
+  .sw-voxel::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;
+    background:
+      linear-gradient(90deg,#5c9a34 0 25%,#6ab04c 25% 50%,#5c9a34 50% 75%,#6ab04c 75% 100%);
+    box-shadow:inset 0 6px 0 rgba(255,255,255,.12), inset 0 -40px 0 -20px #7a5a3a;
+    image-rendering:pixelated}
+  .sw-basic{filter:saturate(.55) brightness(.92)}
+
+  footer{border-top:1px solid var(--line);margin-top:20px;padding:26px 0 46px;
+    text-align:center;color:var(--muted);font-size:.85rem}
+  .theme{position:fixed;top:16px;right:18px;font-family:"Space Mono",monospace;
+    font-size:.72rem;color:var(--muted);background:var(--card);border:1px solid var(--line);
+    padding:7px 12px;border-radius:999px;cursor:pointer}
+  .theme:hover{border-color:var(--line-2);color:var(--text)}
+</style>
+</head>
+<body>
+<button class="theme" id="theme">◐ theme</button>
+
+<header>
+  <div class="wrap">
+    <span class="kick">Local project hub</span>
+    <h1>Everything we <span>built</span></h1>
+    <p>Four self-contained pages, two of each — a plain first pass and a polished,
+       skill-guided version. Click any card to open it.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="group">
+    <div class="group-head">
+      <h2>Alonzo AI — company site</h2>
+      <span class="n">2 versions</span>
+    </div>
+    <div class="grid">
+      <a class="card" href="alonzoai(skill).html">
+        <div class="swatch sw-alonzo"><span class="badge skill">Skill</span><span class="delta"></span></div>
+        <h3>Alonzo AI · polished</h3>
+        <p>Warm "furnace" palette, the real delta logo as a glowing hero, Fraunces + mono type. Built with the frontend-design skill.</p>
+        <span class="go">Open <span class="a">→</span></span>
+      </a>
+      <a class="card" href="alonzoai(basic).html">
+        <div class="swatch sw-alonzo sw-basic"><span class="badge">Basic</span><span class="delta"></span></div>
+        <h3>Alonzo AI · basic</h3>
+        <p>The straightforward first pass — dark theme, simple cards, system fonts. No skill.</p>
+        <span class="go">Open <span class="a">→</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="group">
+    <div class="group-head">
+      <h2>Voxel game — block sandbox</h2>
+      <span class="n">2 versions</span>
+    </div>
+    <div class="grid">
+      <a class="card" href="minecraft(skill).html">
+        <div class="swatch sw-voxel"><span class="badge skill">Skill</span></div>
+        <h3>VOXELCROFT · polished</h3>
+        <p>Chunk-meshed terrain, painted pixel textures, trees, water, physics and a designed HUD. Built with the Three.js skills.</p>
+        <span class="go">Play <span class="a">→</span></span>
+      </a>
+      <a class="card" href="minecraft(basic).html">
+        <div class="swatch sw-voxel sw-basic"><span class="badge">Basic</span></div>
+        <h3>Mini Voxel Game · basic</h3>
+        <p>A simple sandbox — flat-shaded cubes, four block types, click to break and place. No skill.</p>
+        <span class="go">Play <span class="a">→</span></span>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  Self-contained HTML · the two games load Three.js from a CDN, so keep an internet connection for those.
+</footer>
+
+<script>
+  // theme toggle (defaults to the OS preference)
+  const btn = document.getElementById("theme");
+  btn.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme")
+      || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VOXELCROFT — a tiny block world</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --earth:#17110b; --panel:rgba(24,18,12,.88); --line:rgba(240,228,205,.14);
+    --cream:#f2ead6; --muted:#b7a58c; --grass:#84c24a; --grass-2:#5c9a34;
+    --dirt:#8a6238; --sky:#79b7f0; --amber:#f2b134;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#79b7f0;
+    font-family:"Space Grotesk",system-ui,sans-serif;color:var(--cream)}
+  canvas{display:block}
+  #app{position:fixed;inset:0}
+
+  /* crosshair */
+  #cross{position:fixed;left:50%;top:50%;width:22px;height:22px;
+    transform:translate(-50%,-50%);pointer-events:none;z-index:5;opacity:.9;
+    mix-blend-mode:difference;display:none}
+  #cross::before,#cross::after{content:"";position:absolute;background:#fff}
+  #cross::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%)}
+  #cross::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%)}
+
+  /* HUD hotbar */
+  #hud{position:fixed;left:0;right:0;bottom:22px;z-index:6;display:none;
+    flex-direction:column;align-items:center;gap:12px;pointer-events:none}
+  #slotname{font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;
+    font-weight:600;color:var(--cream);text-shadow:0 2px 6px rgba(0,0,0,.6);
+    background:rgba(20,15,10,.55);padding:6px 14px;border-radius:2px}
+  #hotbar{display:flex;gap:6px;padding:6px;background:rgba(20,15,10,.55);
+    border:2px solid rgba(0,0,0,.35);border-radius:4px;
+    box-shadow:0 8px 30px rgba(0,0,0,.4)}
+  .slot{width:52px;height:52px;position:relative;border:2px solid rgba(255,255,255,.12);
+    background:rgba(0,0,0,.25);image-rendering:pixelated;border-radius:2px}
+  .slot canvas{width:100%;height:100%;image-rendering:pixelated;border-radius:1px}
+  .slot .k{position:absolute;top:-1px;left:2px;font-size:.5rem;color:rgba(255,255,255,.5)}
+  .slot.sel{border-color:var(--cream);
+    box-shadow:0 0 0 2px rgba(132,194,74,.9),0 0 18px rgba(132,194,74,.6);
+    transform:translateY(-4px)}
+
+  /* debug readout */
+  #dbg{position:fixed;top:10px;left:12px;z-index:6;font-family:"Press Start 2P",monospace;
+    font-size:.52rem;line-height:1.9;color:rgba(242,234,214,.72);
+    text-shadow:0 2px 3px rgba(0,0,0,.6);display:none;pointer-events:none}
+
+  /* overlay / menu */
+  #overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:24px;
+    background:radial-gradient(120% 90% at 50% 8%,rgba(121,183,240,.30),transparent 55%),
+               linear-gradient(180deg,rgba(15,11,7,.62),rgba(15,11,7,.86));
+    backdrop-filter:blur(3px);cursor:pointer;transition:opacity .4s}
+  #overlay.hide{opacity:0;pointer-events:none}
+  .logo{font-family:"Press Start 2P",monospace;line-height:1.15;
+    font-size:clamp(1.6rem,6.2vw,3.5rem);letter-spacing:.02em;
+    color:var(--cream);text-shadow:0 4px 0 #3a2a19,0 6px 0 #241a10,0 12px 26px rgba(0,0,0,.6)}
+  .logo b{color:var(--grass);text-shadow:0 4px 0 #3a6a1e,0 6px 0 #24420f,0 12px 26px rgba(0,0,0,.55)}
+  .tag{font-family:"Press Start 2P",monospace;font-size:.6rem;letter-spacing:.18em;
+    color:var(--amber);margin-top:18px}
+  .lead{max-width:52ch;margin:22px auto 0;color:rgba(242,234,214,.8);font-size:1.02rem;line-height:1.6}
+  .play{margin-top:30px;font-family:"Press Start 2P",monospace;font-size:.72rem;
+    color:var(--earth);background:var(--grass);border:none;
+    padding:16px 26px;border-radius:3px;cursor:pointer;letter-spacing:.06em;
+    box-shadow:0 5px 0 var(--grass-2),0 14px 24px rgba(0,0,0,.4);
+    transition:transform .12s,box-shadow .12s}
+  .play:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--grass-2),0 8px 16px rgba(0,0,0,.4)}
+  .play:active{transform:translateY(5px);box-shadow:0 0 0 var(--grass-2)}
+  .keys{margin-top:30px;display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:center;
+    max-width:640px;font-size:.86rem;color:rgba(242,234,214,.72)}
+  .keys b{display:inline-block;min-width:1.6em;padding:2px 7px;margin-right:8px;
+    background:rgba(242,234,214,.10);border:1px solid var(--line);border-radius:3px;
+    font-family:"Press Start 2P",monospace;font-size:.56rem;color:var(--cream)}
+  .seedrow{margin-top:26px;display:flex;gap:8px;align-items:center}
+  .seedrow input{width:150px;padding:9px 12px;background:rgba(0,0,0,.35);
+    border:1px solid var(--line);border-radius:3px;color:var(--cream);
+    font-family:"Space Grotesk";font-size:.9rem;text-align:center}
+  .seedrow button{padding:9px 14px;background:transparent;border:1px solid var(--line);
+    border-radius:3px;color:var(--cream);cursor:pointer;font-family:inherit;font-size:.82rem}
+  .seedrow button:hover{border-color:var(--grass);color:var(--grass)}
+  .foot{position:fixed;bottom:14px;left:0;right:0;text-align:center;
+    font-size:.72rem;color:rgba(242,234,214,.4);letter-spacing:.08em}
+  #load{font-family:"Press Start 2P";font-size:.6rem;color:var(--amber);margin-top:22px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="cross"></div>
+
+<div id="dbg"></div>
+
+<div id="hud">
+  <div id="slotname">Grass</div>
+  <div id="hotbar"></div>
+</div>
+
+<div id="overlay">
+  <div class="logo">VOXEL<b>CROFT</b></div>
+  <div class="tag">A TINY BLOCK WORLD</div>
+  <p class="lead">Dig it, stack it, shape it. A hand-built voxel sandbox — procedurally
+     grown terrain, trees, and water, with textures painted pixel by pixel in your browser.</p>
+  <div id="load">generating world…</div>
+  <button class="play" id="playBtn" style="display:none">▶ CLICK TO PLAY</button>
+  <div class="keys" id="keys" style="display:none">
+    <span><b>W A S D</b>Move</span>
+    <span><b>Space</b>Jump</span>
+    <span><b>Shift</b>Sprint</span>
+    <span><b>Mouse</b>Look</span>
+    <span><b>L</b>Break block</span>
+    <span><b>R</b>Place block</span>
+    <span><b>1–9</b>/ scroll · pick block</span>
+    <span><b>Esc</b>Pause</span>
+  </div>
+  <div class="seedrow" id="seedrow" style="display:none">
+    <input id="seed" value="croft-01" spellcheck="false" />
+    <button id="regen">New world</button>
+  </div>
+</div>
+<div class="foot">Original voxel sandbox · not affiliated with any existing game</div>
+
+<script type="importmap">
+{
+  "imports":{
+    "three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
+
+/* ============================================================
+   VOXELCROFT — a compact voxel engine built on the three.js
+   skills (fundamentals / interaction / textures / lighting).
+   World = fixed grid of chunks; each chunk is meshed into ONE
+   merged BufferGeometry with only exposed faces (draw-call &
+   fill friendly, per the fundamentals perf notes).
+   ============================================================ */
+
+// ---- world dimensions ----
+const CH = 16;                 // chunk size (x,z)
+const WC = 6;                  // world = WC x WC chunks
+const WX = CH * WC, WZ = CH * WC, WY = 40;   // 96 x 96 x 40
+const SEA = 14;
+
+// ---- block ids ----
+const AIR=0, GRASS=1, DIRT=2, STONE=3, SAND=4, LOG=5, LEAVES=6, PLANK=7, BRICK=8, GLASS=9, WATER=10;
+const NAMES = {1:"Grass",2:"Dirt",3:"Stone",4:"Sand",5:"Oak Log",6:"Leaves",7:"Planks",8:"Brick",9:"Glass",10:"Water"};
+const HOTBAR = [GRASS,DIRT,STONE,SAND,LOG,LEAVES,PLANK,BRICK,GLASS];
+
+// ---- voxel storage (flat typed array) ----
+let world = new Uint8Array(WX*WZ*WY);
+const inb = (x,y,z)=> x>=0&&x<WX&&y>=0&&y<WY&&z>=0&&z<WZ;
+const idx = (x,y,z)=> x + z*WX + y*WX*WZ;
+function get(x,y,z){ return inb(x,y,z) ? world[idx(x,y,z)] : AIR; }
+function set(x,y,z,v){ if(inb(x,y,z)) world[idx(x,y,z)] = v; }
+const isSolid = id => id!==AIR && id!==WATER;
+const isOpaque = id => id!==AIR && id!==WATER && id!==GLASS && id!==LEAVES;
+
+/* ---------- seeded RNG + value noise ---------- */
+function mulberry32(a){ return function(){ a|=0;a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function hashSeed(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
+
+let RNG = mulberry32(1);
+let permNoise;
+function buildNoise(seed){
+  const r = mulberry32(seed);
+  const g = new Float32Array(256*256); // value grid
+  for(let i=0;i<g.length;i++) g[i]=r();
+  permNoise = g;
+}
+function vnoise(x,z){ // smooth value noise, wraps at 256
+  const xi=Math.floor(x), zi=Math.floor(z);
+  const xf=x-xi, zf=z-zi;
+  const g=(a,b)=>permNoise[((a&255)+(b&255)*256)];
+  const u=xf*xf*(3-2*xf), v=zf*zf*(3-2*zf);
+  const x0=g(xi,zi), x1=g(xi+1,zi), x2=g(xi,zi+1), x3=g(xi+1,zi+1);
+  return THREE.MathUtils.lerp(THREE.MathUtils.lerp(x0,x1,u), THREE.MathUtils.lerp(x2,x3,u), v);
+}
+function fbm(x,z){
+  let a=0,amp=1,f=1,norm=0;
+  for(let o=0;o<4;o++){ a+=amp*vnoise(x*f,z*f); norm+=amp; amp*=0.5; f*=2; }
+  return a/norm;
+}
+
+/* ---------- terrain generation ---------- */
+function generate(seedStr){
+  const seed = hashSeed(seedStr);
+  RNG = mulberry32(seed ^ 0x9e3779b9);
+  buildNoise(seed);
+  world.fill(0);
+  const scale = 0.035;
+  for(let x=0;x<WX;x++){
+    for(let z=0;z<WZ;z++){
+      const h = Math.floor(SEA + (fbm(x*scale+10, z*scale+10)-0.42)*34);
+      const height = THREE.MathUtils.clamp(h, 5, WY-6);
+      for(let y=0;y<=height;y++){
+        let b = STONE;
+        if(y===height) b = (height < SEA+1) ? SAND : GRASS;
+        else if(y > height-4) b = (height < SEA) ? SAND : DIRT;
+        set(x,y,z,b);
+      }
+      // water fill
+      for(let y=height+1;y<=SEA;y++) set(x,y,z,WATER);
+      set(x,0,z,STONE); // bedrock floor
+    }
+  }
+  // trees on grass, away from water
+  for(let x=3;x<WX-3;x++){
+    for(let z=3;z<WZ-3;z++){
+      // surface height
+      let sy=-1;
+      for(let y=WY-1;y>=0;y--){ if(get(x,y,z)===GRASS){ sy=y; break; } }
+      if(sy>SEA && RNG()<0.018){ plantTree(x,sy+1,z); }
+    }
+  }
+}
+function plantTree(x,y,z){
+  const th = 4 + Math.floor(RNG()*3);
+  for(let i=0;i<th;i++) set(x,y+i,z,LOG);
+  const top = y+th;
+  for(let dx=-2;dx<=2;dx++) for(let dz=-2;dz<=2;dz++) for(let dy=-1;dy<=1;dy++){
+    const d = Math.abs(dx)+Math.abs(dz)+Math.abs(dy);
+    if(d>3) continue;
+    if(dx===0&&dz===0&&dy<0) continue;
+    if(get(x+dx,top+dy,z+dz)===AIR) set(x+dx,top+dy,z+dz,LEAVES);
+  }
+  set(x,top+1,z,LEAVES);
+}
+
+/* ============================================================
+   TEXTURE ATLAS — painted on a canvas, NearestFilter for the
+   crisp pixel look (threejs-textures skill).
+   ============================================================ */
+const TS = 16, COLS = 4, ROWS = 4;               // 16 tiles max
+// tile indices
+const T = { grassTop:0, grassSide:1, dirt:2, stone:3, sand:4, logSide:5, logTop:6,
+            leaves:7, plank:8, brick:9, glass:10, water:11 };
+// block -> [top, side, bottom] tile ids
+const FACE_TILE = {
+  [GRASS]:[T.grassTop,T.grassSide,T.dirt],
+  [DIRT]:[T.dirt,T.dirt,T.dirt],
+  [STONE]:[T.stone,T.stone,T.stone],
+  [SAND]:[T.sand,T.sand,T.sand],
+  [LOG]:[T.logTop,T.logSide,T.logTop],
+  [LEAVES]:[T.leaves,T.leaves,T.leaves],
+  [PLANK]:[T.plank,T.plank,T.plank],
+  [BRICK]:[T.brick,T.brick,T.brick],
+  [GLASS]:[T.glass,T.glass,T.glass],
+  [WATER]:[T.water,T.water,T.water],
+};
+
+function makeAtlas(){
+  const cv = document.createElement("canvas");
+  cv.width = COLS*TS; cv.height = ROWS*TS;
+  const c = cv.getContext("2d");
+  const put=(id,fn)=>{ const ox=(id%COLS)*TS, oy=Math.floor(id/COLS)*TS;
+    for(let py=0;py<TS;py++) for(let px=0;px<TS;px++){ c.fillStyle=fn(px,py); c.fillRect(ox+px,oy+py,1,1);} };
+  // deterministic per-pixel jitter
+  const jit=(px,py,s)=>{ let n=Math.sin((px*12.9898+py*78.233+s)*43758.5453); return (n-Math.floor(n)); };
+  const shade=(hex,amt)=>{ const r=(hex>>16)&255,g=(hex>>8)&255,b=hex&255;
+    const f=1+amt; return `rgb(${Math.max(0,Math.min(255,r*f))|0},${Math.max(0,Math.min(255,g*f))|0},${Math.max(0,Math.min(255,b*f))|0})`; };
+
+  put(T.grassTop,(x,y)=>shade(0x67af3c,(jit(x,y,1)-0.5)*0.28));
+  put(T.dirt,(x,y)=>shade(0x835432,(jit(x,y,2)-0.5)*0.30));
+  put(T.grassSide,(x,y)=>{ if(y<4) return shade(0x67af3c,(jit(x,y,1)-0.5)*0.28);
+    if(y===4||y===5) return shade(0x548a2f,(jit(x,y,3)-0.5)*0.3);
+    return shade(0x835432,(jit(x,y,2)-0.5)*0.30); });
+  put(T.stone,(x,y)=>shade(0x8b8b90,(jit(x,y,4)-0.5)*0.24));
+  put(T.sand,(x,y)=>shade(0xd9c48a,(jit(x,y,5)-0.5)*0.18));
+  put(T.logSide,(x,y)=>{ const bark = (x===0||x===TS-1)? -0.25 : (jit(x,y,6)-0.5)*0.22;
+    return shade(0x6f5333, bark - (x%4===0?0.12:0)); });
+  put(T.logTop,(x,y)=>{ const cx=x-7.5,cy=y-7.5; const r=Math.sqrt(cx*cx+cy*cy);
+    const ring=Math.sin(r*2.2)*0.14; return shade(0xa9814d, ring+(jit(x,y,7)-0.5)*0.08); });
+  put(T.leaves,(x,y)=>{ const v=jit(x,y,8); const base = v>0.82?0x2f5f22:(v<0.2?0x4f8f36:0x3d7a2b);
+    return shade(base,(jit(x,y,9)-0.5)*0.22); });
+  put(T.plank,(x,y)=>{ const line = (y%5===0)? -0.22 : 0; const seam=((x+ (Math.floor(y/5)*7))%8===0)?-0.18:0;
+    return shade(0xb2864b, line+seam+(jit(x,y,10)-0.5)*0.08); });
+  put(T.brick,(x,y)=>{ const row=Math.floor(y/4); const off=row%2?4:0;
+    const mortar = (y%4===0) || ((x+off)%8===0); return mortar? "rgb(190,183,170)" : shade(0xb1462f,(jit(x,y,11)-0.5)*0.14); });
+  put(T.glass,(x,y)=>{ const edge = (x===0||y===0||x===TS-1||y===TS-1); const gl=(x===3&&y<8);
+    return edge? "rgb(214,236,246)" : (gl?"rgba(255,255,255,0.9)":"rgb(180,214,230)"); });
+  put(T.water,(x,y)=>shade(0x2b6fb0,(jit(x,y,12)-0.5)*0.14));
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.flipY = false;
+  return { tex, canvas: cv };
+}
+const ATLAS = makeAtlas();
+
+// atlas uv rect for a tile id
+function tileUV(id){ const col=id%COLS, row=Math.floor(id/COLS);
+  return { u0:col/COLS, v0:row/ROWS, u1:(col+1)/COLS, v1:(row+1)/ROWS }; }
+
+/* ============================================================
+   THREE.JS SCENE  (fundamentals skill)
+   ============================================================ */
+const app = document.getElementById("app");
+const scene = new THREE.Scene();
+const SKY = new THREE.Color(0x8fc6ff);
+scene.background = SKY;
+scene.fog = new THREE.FogExp2(0x9fceff, 0.020);
+
+const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.1, 1000);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+app.appendChild(renderer.domElement);
+
+// lights (lighting skill): hemisphere fill + directional sun with shadows
+scene.add(new THREE.HemisphereLight(0xbfe0ff, 0x5a4632, 0.85));
+const sun = new THREE.DirectionalLight(0xfff2d8, 1.15);
+sun.position.set(60, 90, 30);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.near = 1; sun.shadow.camera.far = 260;
+const S=70; Object.assign(sun.shadow.camera,{left:-S,right:S,top:S,bottom:-S});
+sun.shadow.bias = -0.0006;
+scene.add(sun); scene.add(sun.target);
+
+// shared materials
+const solidMat = new THREE.MeshLambertMaterial({ map: ATLAS.tex, vertexColors:true });
+const leafMat  = new THREE.MeshLambertMaterial({ map: ATLAS.tex, vertexColors:true, transparent:true, alphaTest:0.1 });
+const waterMat = new THREE.MeshLambertMaterial({ color:0x2f77bd, transparent:true, opacity:0.72,
+  depthWrite:false, side:THREE.DoubleSide });
+
+/* ---------- face table (threejs-geometry: hand-built BufferGeometry) ---------- */
+const FACES = [
+  { dir:[-1,0,0], corners:[{p:[0,1,0],uv:[0,1]},{p:[0,0,0],uv:[0,0]},{p:[0,1,1],uv:[1,1]},{p:[0,0,1],uv:[1,0]}], shade:0.72 },
+  { dir:[ 1,0,0], corners:[{p:[1,1,1],uv:[0,1]},{p:[1,0,1],uv:[0,0]},{p:[1,1,0],uv:[1,1]},{p:[1,0,0],uv:[1,0]}], shade:0.72 },
+  { dir:[0,-1,0], corners:[{p:[1,0,1],uv:[1,0]},{p:[0,0,1],uv:[0,0]},{p:[1,0,0],uv:[1,1]},{p:[0,0,0],uv:[0,1]}], shade:0.55 },
+  { dir:[0, 1,0], corners:[{p:[0,1,1],uv:[0,1]},{p:[1,1,1],uv:[1,1]},{p:[0,1,0],uv:[0,0]},{p:[1,1,0],uv:[1,0]}], shade:1.0 },
+  { dir:[0,0,-1], corners:[{p:[1,0,0],uv:[0,0]},{p:[0,0,0],uv:[1,0]},{p:[1,1,0],uv:[0,1]},{p:[0,1,0],uv:[1,1]}], shade:0.62 },
+  { dir:[0,0, 1], corners:[{p:[0,0,1],uv:[0,0]},{p:[1,0,1],uv:[1,0]},{p:[0,1,1],uv:[0,1]},{p:[1,1,1],uv:[1,1]}], shade:0.86 },
+];
+function faceTileFor(id, fi){ const [top,side,bot]=FACE_TILE[id];
+  if(fi===3) return top; if(fi===2) return bot; return side; }
+
+// chunk mesh registry
+const chunkMeshes = new Map(); // "cx,cz" -> {solid, leaf, water}
+function chunkKey(cx,cz){ return cx+","+cz; }
+
+function buildChunk(cx,cz){
+  const x0=cx*CH, z0=cz*CH;
+  const P=[],N=[],U=[],C=[],I=[];          // solid+leaf share arrays? split leaf out
+  const LP=[],LN=[],LU=[],LC=[],LI=[];
+  const WP=[],WN=[],WI=[];
+  const pushFace=(arrP,arrN,arrU,arrC,arrI,x,y,z,f,id)=>{
+    const start=arrP.length/3;
+    const tile = tileUV(faceTileFor(id,FACES.indexOf(f)));
+    for(const c of f.corners){
+      arrP.push(x+c.p[0], y+c.p[1], z+c.p[2]);
+      arrN.push(f.dir[0],f.dir[1],f.dir[2]);
+      const uu = tile.u0 + c.uv[0]*(tile.u1-tile.u0);
+      const vv = tile.v0 + c.uv[1]*(tile.v1-tile.v0);
+      arrU.push(uu,vv);
+      const s=f.shade; arrC.push(s,s,s);
+    }
+    arrI.push(start,start+1,start+2, start+2,start+1,start+3);
+  };
+  for(let x=x0;x<x0+CH;x++) for(let z=z0;z<z0+CH;z++) for(let y=0;y<WY;y++){
+    const id=get(x,y,z); if(id===AIR) continue;
+    if(id===WATER){
+      // only top face + faces exposed to air
+      for(let fi=0;fi<FACES.length;fi++){ const f=FACES[fi];
+        const nb=get(x+f.dir[0],y+f.dir[1],z+f.dir[2]);
+        if(nb===AIR){ const start=WP.length/3;
+          for(const c of f.corners){ WP.push(x+c.p[0],y+c.p[1],z+c.p[2]); WN.push(...f.dir); }
+          WI.push(start,start+1,start+2,start+2,start+1,start+3); } }
+      continue;
+    }
+    const leafy = (id===LEAVES);
+    for(let fi=0;fi<FACES.length;fi++){ const f=FACES[fi];
+      const nb=get(x+f.dir[0],y+f.dir[1],z+f.dir[2]);
+      const show = leafy ? !isOpaque(nb) && nb!==LEAVES : !isOpaque(nb);
+      // also render land faces touching water
+      if(show){
+        if(leafy) pushFace(LP,LN,LU,LC,LI,x,y,z,f,id);
+        else      pushFace(P,N,U,C,I,x,y,z,f,id);
+      }
+    }
+  }
+  const old = chunkMeshes.get(chunkKey(cx,cz));
+  if(old){ for(const m of [old.solid,old.leaf,old.water]) if(m){ scene.remove(m); m.geometry.dispose(); } }
+
+  const rec={};
+  if(P.length){ rec.solid=makeMesh(P,N,U,C,I,solidMat,true); scene.add(rec.solid); }
+  if(LP.length){ rec.leaf=makeMesh(LP,LN,LU,LC,LI,leafMat,true); scene.add(rec.leaf); }
+  if(WP.length){ const g=new THREE.BufferGeometry();
+    g.setAttribute("position",new THREE.Float32BufferAttribute(WP,3));
+    g.setAttribute("normal",new THREE.Float32BufferAttribute(WN,3));
+    g.setIndex(WI); rec.water=new THREE.Mesh(g,waterMat); rec.water.renderOrder=1; scene.add(rec.water); }
+  chunkMeshes.set(chunkKey(cx,cz),rec);
+}
+function makeMesh(P,N,U,C,I,mat,shadow){
+  const g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));
+  g.setAttribute("normal",new THREE.Float32BufferAttribute(N,3));
+  g.setAttribute("uv",new THREE.Float32BufferAttribute(U,2));
+  g.setAttribute("color",new THREE.Float32BufferAttribute(C,3));
+  g.setIndex(I); g.computeBoundingSphere();
+  const m=new THREE.Mesh(g,mat); m.castShadow=shadow; m.receiveShadow=shadow; return m;
+}
+function buildAll(){
+  for(const m of chunkMeshes.values()) for(const k of [m.solid,m.leaf,m.water]) if(k){scene.remove(k);k.geometry.dispose();}
+  chunkMeshes.clear();
+  for(let cx=0;cx<WC;cx++) for(let cz=0;cz<WC;cz++) buildChunk(cx,cz);
+}
+function remeshAround(x,z){
+  const cx=Math.floor(x/CH), cz=Math.floor(z/CH);
+  const s=new Set([chunkKey(cx,cz)]);
+  if(x%CH===0) s.add(chunkKey(cx-1,cz)); if(x%CH===CH-1) s.add(chunkKey(cx+1,cz));
+  if(z%CH===0) s.add(chunkKey(cx,cz-1)); if(z%CH===CH-1) s.add(chunkKey(cx,cz+1));
+  for(const key of s){ const [a,b]=key.split(",").map(Number); if(a>=0&&a<WC&&b>=0&&b<WC) buildChunk(a,b); }
+}
+
+// block-target highlight (interaction skill)
+const hlGeo = new THREE.BoxGeometry(1.002,1.002,1.002);
+const highlight = new THREE.LineSegments(new THREE.EdgesGeometry(hlGeo),
+  new THREE.LineBasicMaterial({ color:0x0a0a0a, transparent:true, opacity:0.5 }));
+highlight.visible=false; scene.add(highlight);
+
+/* ============================================================
+   PLAYER + CONTROLS  (interaction skill: PointerLockControls)
+   ============================================================ */
+const controls = new PointerLockControls(camera, renderer.domElement);
+const player = controls.getObject();
+const EYE=1.62, PH=1.8, PW=0.3;
+const vel = new THREE.Vector3();
+const keys = {};
+let onGround=false;
+
+function spawn(){
+  const cx=Math.floor(WX/2), cz=Math.floor(WZ/2);
+  let sy=WY-1; while(sy>0 && get(cx,sy,cz)===AIR) sy--;
+  player.position.set(cx+0.5, sy+1+EYE+0.2, cz+0.5);
+  vel.set(0,0,0);
+}
+
+addEventListener("keydown",e=>{ keys[e.code]=true;
+  if(e.code.startsWith("Digit")){ const n=+e.code.slice(5); if(n>=1&&n<=9) selectSlot(n-1); }
+});
+addEventListener("keyup",e=>{ keys[e.code]=false; });
+
+// solid check for an AABB centred at eye-position p
+function aabbHits(px,py,pz){
+  const minx=Math.floor(px-PW), maxx=Math.floor(px+PW);
+  const feet=py-EYE, head=feet+PH;
+  const miny=Math.floor(feet), maxy=Math.floor(head-0.001);
+  const minz=Math.floor(pz-PW), maxz=Math.floor(pz+PW);
+  for(let x=minx;x<=maxx;x++) for(let y=miny;y<=maxy;y++) for(let z=minz;z<=maxz;z++)
+    if(isSolid(get(x,y,z))) return true;
+  return false;
+}
+function physics(dt){
+  const speed = (keys.ShiftLeft||keys.ShiftRight?9.2:5.2);
+  // input dir relative to look (flattened)
+  const fwd=new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y=0; fwd.normalize();
+  const right=new THREE.Vector3().crossVectors(fwd,new THREE.Vector3(0,1,0)).normalize();
+  const wish=new THREE.Vector3();
+  if(keys.KeyW) wish.add(fwd); if(keys.KeyS) wish.sub(fwd);
+  if(keys.KeyD) wish.add(right); if(keys.KeyA) wish.sub(right);
+  if(wish.lengthSq()>0) wish.normalize().multiplyScalar(speed);
+  vel.x=wish.x; vel.z=wish.z;
+  vel.y -= 26*dt;                         // gravity
+  if(keys.Space && onGround){ vel.y=8.6; onGround=false; }
+
+  const p=player.position;
+  // integrate per-axis with collision
+  let nx=p.x+vel.x*dt; if(!aabbHits(nx,p.y,p.z)) p.x=nx; else vel.x=0;
+  let nz=p.z+vel.z*dt; if(!aabbHits(p.x,p.y,nz)) p.z=nz; else vel.z=0;
+  onGround=false;
+  let ny=p.y+vel.y*dt;
+  if(!aabbHits(p.x,ny,p.z)) p.y=ny; else { if(vel.y<0) onGround=true; vel.y=0; }
+  // clamp inside world
+  p.x=THREE.MathUtils.clamp(p.x,0.5,WX-0.5); p.z=THREE.MathUtils.clamp(p.z,0.5,WZ-0.5);
+  if(p.y<-20) spawn();
+}
+
+/* ---------- voxel raycast (Amanatides & Woo DDA) ---------- */
+function raycastVoxel(){
+  const o=new THREE.Vector3().copy(camera.position);
+  const d=new THREE.Vector3(); camera.getWorldDirection(d);
+  let x=Math.floor(o.x), y=Math.floor(o.y), z=Math.floor(o.z);
+  const stepX=Math.sign(d.x)||1, stepY=Math.sign(d.y)||1, stepZ=Math.sign(d.z)||1;
+  const tDX=Math.abs(1/d.x), tDY=Math.abs(1/d.y), tDZ=Math.abs(1/d.z);
+  const bx=x+(stepX>0?1:0), by=y+(stepY>0?1:0), bz=z+(stepZ>0?1:0);
+  let tMX=(bx-o.x)/d.x, tMY=(by-o.y)/d.y, tMZ=(bz-o.z)/d.z;
+  if(!isFinite(tMX)) tMX=Infinity; if(!isFinite(tMY)) tMY=Infinity; if(!isFinite(tMZ)) tMZ=Infinity;
+  let nx=0,ny=0,nz=0; const REACH=6.5; let t=0;
+  for(let i=0;i<80;i++){
+    if(isSolid(get(x,y,z))) return { hit:{x,y,z}, place:{x:x+nx,y:y+ny,z:z+nz} };
+    if(tMX<tMY&&tMX<tMZ){ if(tMX>REACH)break; x+=stepX; t=tMX; tMX+=tDX; nx=-stepX;ny=0;nz=0; }
+    else if(tMY<tMZ){ if(tMY>REACH)break; y+=stepY; t=tMY; tMY+=tDY; nx=0;ny=-stepY;nz=0; }
+    else { if(tMZ>REACH)break; z+=stepZ; t=tMZ; tMZ+=tDZ; nx=0;ny=0;nz=-stepZ; }
+  }
+  return null;
+}
+
+let target=null;
+function updateTarget(){
+  target = controls.isLocked ? raycastVoxel() : null;
+  if(target){ highlight.visible=true; highlight.position.set(target.hit.x+0.5,target.hit.y+0.5,target.hit.z+0.5); }
+  else highlight.visible=false;
+}
+function breakBlock(){ if(!target) return; const{x,y,z}=target.hit; if(y<=0) return;
+  set(x,y,z,AIR); remeshAround(x,z); }
+function placeBlock(){ if(!target) return; const{x,y,z}=target.place;
+  if(!inb(x,y,z)||get(x,y,z)!==AIR) return;
+  // don't place inside player
+  const p=player.position, feet=p.y-EYE;
+  if(x===Math.floor(p.x)&&z===Math.floor(p.z)&&(y>=Math.floor(feet)&&y<=Math.floor(feet+PH))) return;
+  set(x,y,z,HOTBAR[sel]); remeshAround(x,z); }
+
+// mouse + key actions
+renderer.domElement.addEventListener("mousedown",e=>{ if(!controls.isLocked) return;
+  if(e.button===0) breakBlock(); else if(e.button===2) placeBlock(); });
+addEventListener("contextmenu",e=>e.preventDefault());
+addEventListener("keydown",e=>{ if(!controls.isLocked) return;
+  if(e.code==="KeyL") breakBlock(); if(e.code==="KeyR") placeBlock(); });
+addEventListener("wheel",e=>{ if(!controls.isLocked) return;
+  selectSlot((sel + (e.deltaY>0?1:-1) + HOTBAR.length)%HOTBAR.length); },{passive:true});
+
+/* ============================================================
+   HUD — hotbar built from atlas thumbnails
+   ============================================================ */
+let sel=0;
+const hotbarEl=document.getElementById("hotbar");
+function blockThumb(id){
+  const cv=document.createElement("canvas"); cv.width=cv.height=TS; const c=cv.getContext("2d");
+  const tile = (id===GRASS)? T.grassTop : FACE_TILE[id][1];
+  const col=tile%COLS, row=Math.floor(tile/COLS);
+  c.drawImage(ATLAS.canvas, col*TS,row*TS,TS,TS, 0,0,TS,TS);
+  return cv;
+}
+HOTBAR.forEach((id,i)=>{ const s=document.createElement("div"); s.className="slot"+(i===0?" sel":"");
+  s.appendChild(blockThumb(id)); const k=document.createElement("span"); k.className="k"; k.textContent=i+1;
+  s.appendChild(k); hotbarEl.appendChild(s); });
+function selectSlot(i){ sel=i; [...hotbarEl.children].forEach((s,j)=>s.classList.toggle("sel",j===i));
+  document.getElementById("slotname").textContent=NAMES[HOTBAR[i]]; }
+
+/* ============================================================
+   OVERLAY / MENU + lifecycle
+   ============================================================ */
+const overlay=document.getElementById("overlay");
+const playBtn=document.getElementById("playBtn");
+function showMenu(on){ overlay.classList.toggle("hide",!on);
+  document.getElementById("cross").style.display = on?"none":"block";
+  document.getElementById("hud").style.display   = on?"none":"flex";
+  document.getElementById("dbg").style.display   = on?"none":"block"; }
+
+overlay.addEventListener("click",e=>{ if(e.target.closest("#seedrow")) return; controls.lock(); });
+controls.addEventListener("lock",()=>showMenu(false));
+controls.addEventListener("unlock",()=>{ showMenu(true);
+  document.querySelector(".lead").textContent="Paused. Click to jump back in."; });
+
+document.getElementById("regen").addEventListener("click",()=>{
+  const v=document.getElementById("seed").value||"croft"; startWorld(v); });
+
+function startWorld(seedStr){
+  document.getElementById("load").style.display="block";
+  document.getElementById("load").textContent="generating world…";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    generate(seedStr); buildAll(); spawn();
+    document.getElementById("load").style.display="none";
+    playBtn.style.display="inline-block";
+    document.getElementById("keys").style.display="flex";
+    document.getElementById("seedrow").style.display="flex";
+  }));
+}
+
+/* ---------- resize (fundamentals) ---------- */
+addEventListener("resize",()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); });
+
+/* ---------- main loop ---------- */
+const clock=new THREE.Clock();
+let fps=0,acc=0,frames=0;
+const dbg=document.getElementById("dbg");
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),0.05);
+  if(controls.isLocked){ physics(dt); updateTarget();
+    // keep the sun shadow box near the player
+    sun.position.set(player.position.x+60, 90, player.position.z+30);
+    sun.target.position.copy(player.position); sun.target.updateMatrixWorld();
+  }
+  acc+=dt; frames++; if(acc>=0.5){ fps=Math.round(frames/acc); acc=0; frames=0; }
+  const p=player.position;
+  dbg.textContent = `VOXELCROFT  ${fps} fps\nxyz ${p.x.toFixed(1)} ${p.y.toFixed(1)} ${p.z.toFixed(1)}`
+    + (target?`\naim ${target.hit.x},${target.hit.y},${target.hit.z}`:``);
+  renderer.render(scene,camera);
+}
+
+// boot
+startWorld("croft-01");
+animate();
+
+// --- debug fly-over for offline screenshots only (gated by #shot) ---
+if(location.hash==="#shot"){
+  setTimeout(()=>{
+    showMenu(false); overlay.classList.add("hide");
+    camera.position.set(-8, 34, -8);
+    camera.lookAt(WX/2, SEA, WZ/2);
+    highlight.visible=false;
+  }, 700);
+}
+</script>
+</body>
+</html>

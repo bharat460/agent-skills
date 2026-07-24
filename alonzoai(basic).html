@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alonzo AI — Bespoke AI Solutions</title>
+  <meta name="description" content="Alonzo AI delivers bespoke, production-ready AI solutions that transform, scale, and grow businesses across legal, healthcare, sports, defense, and government." />
+  <style>
+    /* ===== Design tokens ===== */
+    :root {
+      --bg: #0b1020;
+      --bg-alt: #111834;
+      --surface: #161f42;
+      --border: #26304f;
+      --text: #e8ecf6;
+      --muted: #9aa6c4;
+      --brand: #6ea8fe;
+      --brand-2: #a06bff;
+      --accent-grad: linear-gradient(135deg, #6ea8fe 0%, #a06bff 100%);
+      --radius: 14px;
+      --maxw: 1080px;
+    }
+
+    /* ===== Base ===== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ===== Header / Nav ===== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 16, 32, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+    .brand span {
+      background: var(--accent-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--muted);
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* ===== Buttons ===== */
+    .btn {
+      display: inline-block;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s;
+      cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-nav {
+      padding: 9px 18px;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-nav:hover { border-color: var(--brand); }
+
+    .btn-primary {
+      background: var(--accent-grad);
+      color: #0b1020;
+      box-shadow: 0 8px 24px rgba(110, 168, 254, 0.3);
+    }
+    .btn-ghost {
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover { border-color: var(--brand); }
+
+    /* ===== Hero ===== */
+    .hero {
+      position: relative;
+      padding: 110px 0 90px;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 720px;
+      height: 720px;
+      background: radial-gradient(circle, rgba(160, 107, 255, 0.22), transparent 60%);
+      filter: blur(20px);
+      z-index: -1;
+    }
+    .hero-inner { max-width: 760px; }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--brand);
+      margin-bottom: 18px;
+    }
+    .eyebrow.center { text-align: center; }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      margin-bottom: 22px;
+    }
+
+    .lede {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 620px;
+    }
+    .lede.center { text-align: center; margin: 0 auto; }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    /* ===== Sections ===== */
+    .section { padding: 84px 0; }
+    .section-alt { background: var(--bg-alt); }
+
+    .section-title {
+      text-align: center;
+      font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      margin-bottom: 46px;
+    }
+
+    /* ===== Grids ===== */
+    .grid { display: grid; gap: 22px; }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+    /* ===== Cards ===== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 26px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--brand);
+    }
+    .card-icon {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--accent-grad);
+      color: #0b1020;
+      font-size: 1.2rem;
+      margin-bottom: 18px;
+    }
+    .card h3 { font-size: 1.15rem; margin-bottom: 10px; }
+    .card p { color: var(--muted); font-size: 0.97rem; }
+
+    /* ===== Tags (industries) ===== */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      list-style: none;
+    }
+    .tags li {
+      padding: 12px 24px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      font-weight: 600;
+      color: var(--text);
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .tags li:hover { border-color: var(--brand); color: var(--brand); }
+
+    /* ===== Client logos ===== */
+    .logos {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px 44px;
+    }
+    .logos span {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--muted);
+      opacity: 0.85;
+      transition: color 0.2s, opacity 0.2s;
+    }
+    .logos span:hover { color: var(--text); opacity: 1; }
+
+    /* ===== Team ===== */
+    .person {
+      display: flex;
+      gap: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+    }
+    .avatar {
+      flex: none;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--accent-grad);
+      color: #0b1020;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+    .person h3 { font-size: 1.15rem; }
+    .person .role {
+      color: var(--brand);
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+    .person p { color: var(--muted); font-size: 0.95rem; }
+
+    /* ===== Contact ===== */
+    .contact-inner { text-align: center; }
+    .contact-details {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px 32px;
+      margin-top: 34px;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .contact-details a {
+      color: var(--brand);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s;
+    }
+    .contact-details a:hover { border-color: var(--brand); }
+
+    /* ===== Footer ===== */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 30px 0;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-inner p { color: var(--muted); font-size: 0.9rem; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 860px) {
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .hero { padding: 80px 0 64px; }
+      .section { padding: 60px 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <nav class="nav container">
+      <a href="#home" class="brand">Alonzo<span>AI</span></a>
+      <ul class="nav-links">
+        <li><a href="#services">Services</a></li>
+        <li><a href="#industries">Industries</a></li>
+        <li><a href="#clients">Clients</a></li>
+        <li><a href="#team">Team</a></li>
+      </ul>
+      <a href="#contact" class="btn btn-nav">Get in touch</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section id="home" class="hero">
+      <div class="container hero-inner">
+        <p class="eyebrow">Bespoke AI Solutions</p>
+        <h1>Unlock the Full Potential of AI for Your Business</h1>
+        <p class="lede">
+          We deliver bespoke AI solutions that transform, scale, and grow businesses
+          in impactful ways — bridging cutting-edge research and real-world impact with
+          scalable, production-ready systems.
+        </p>
+        <div class="hero-actions">
+          <a href="#contact" class="btn btn-primary">Start a conversation</a>
+          <a href="#services" class="btn btn-ghost">Explore services</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services" class="section">
+      <div class="container">
+        <p class="eyebrow center">What we do</p>
+        <h2 class="section-title">AI capabilities, end to end</h2>
+        <div class="grid grid-3">
+          <article class="card">
+            <div class="card-icon">◆</div>
+            <h3>AI Strategy &amp; Consulting</h3>
+            <p>Tailored AI roadmaps aligned with your business goals, from opportunity to execution.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">▲</div>
+            <h3>AI Architecture &amp; Deployment</h3>
+            <p>Design and deployment built on modern MLOps practices — scalable, maintainable, production-ready.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">●</div>
+            <h3>Data Engineering &amp; Analytics</h3>
+            <p>AI-powered analytics pipelines that turn raw data into decisions you can act on.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">✦</div>
+            <h3>AI Solution Development</h3>
+            <p>Custom models and applications engineered for your specific domain and workflow.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">◈</div>
+            <h3>Gen AI &amp; LLMs</h3>
+            <p>Fine-tuning, prompt engineering, and chatbots that streamline retrieval and collaboration.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">◇</div>
+            <h3>Explainable &amp; Responsible AI</h3>
+            <p>Transparent, accountable systems you and your stakeholders can trust.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Industries -->
+    <section id="industries" class="section section-alt">
+      <div class="container">
+        <p class="eyebrow center">Where we work</p>
+        <h2 class="section-title">Industries we transform</h2>
+        <ul class="tags">
+          <li>Legal</li>
+          <li>Healthcare</li>
+          <li>Document Intelligence</li>
+          <li>Sports</li>
+          <li>Defense</li>
+          <li>Government</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Clients -->
+    <section id="clients" class="section">
+      <div class="container">
+        <p class="eyebrow center">Trusted by</p>
+        <h2 class="section-title">Organizations we've worked with</h2>
+        <div class="logos">
+          <span>OpenText</span>
+          <span>Novartis</span>
+          <span>Verisk AI</span>
+          <span>Athlyte</span>
+          <span>Defense PSUs</span>
+          <span>ISRO</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team -->
+    <section id="team" class="section section-alt">
+      <div class="container">
+        <p class="eyebrow center">Who we are</p>
+        <h2 class="section-title">Leadership</h2>
+        <div class="grid grid-2">
+          <article class="person">
+            <div class="avatar">GK</div>
+            <div>
+              <h3>Ganesh Katrapati</h3>
+              <p class="role">Co-Founder &amp; CEO</p>
+              <p>AI professional with 10+ years of experience across banking, sports, and communications.</p>
+            </div>
+          </article>
+          <article class="person">
+            <div class="avatar">MS</div>
+            <div>
+              <h3>Prof. Manish Shrivastava</h3>
+              <p class="role">Co-Founder &amp; Director of Research &amp; Strategy</p>
+              <p>IIIT professor and AI/NLP researcher bridging academic research with production systems.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section contact">
+      <div class="container contact-inner">
+        <h2 class="section-title">Let's build something intelligent</h2>
+        <p class="lede center">
+          Tell us about your challenge and we'll help you find the right AI approach.
+        </p>
+        <div class="contact-details">
+          <a href="mailto:admin@alonzoai.in">admin@alonzoai.in</a>
+          <a href="tel:+919966992217">+91 99669 92217</a>
+          <a href="https://www.linkedin.com/company/alonzo-ai" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="#home" class="brand">Alonzo<span>AI</span></a>
+      <p>&copy; 2026 Alonzo AI. Bespoke AI solutions.</p>
+    </div>
+  </footer>
+</body>
+</html>
