@@ -3,170 +3,447 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Project Hub — everything we built</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+<title>Skills — ten years of experience, added to a coding agent</title>
+<meta name="description" content="A demo: how the right skills turn a coding agent's output from templated to crafted. Same model, same prompt — three builds, before and after." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0e0e12; --card:#17171e; --card-2:#1c1c25; --line:rgba(255,255,255,.09);
-    --line-2:rgba(255,255,255,.16); --text:#eceaf2; --muted:#9a97a8;
-    --accent:#8b7bff; --accent-2:#c04bff;
+    --bg:#0f0f13; --bg-2:#15151b; --panel:#1a1a22; --panel-2:#20202b;
+    --line:rgba(236,231,220,.12); --line-2:rgba(236,231,220,.24);
+    --ink:#ece7dd; --muted:#a09b90; --faint:#706b62;
+    --gold:#e6b450; --gold-2:#c8912f; --gold-soft:rgba(230,180,80,.14);
+    --red:#e0533a; --green:#84c24a; --purple:#9d6bff; --cyan:#22d3ee;
+    --display:"Bricolage Grotesque",system-ui,sans-serif;
+    --body:"Hanken Grotesk",system-ui,-apple-system,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;
+    --wrap:1080px;
   }
-  @media (prefers-color-scheme: light){
-    :root{ --bg:#f4f3f8; --card:#ffffff; --card-2:#fbfaff; --line:rgba(20,16,40,.10);
-      --line-2:rgba(20,16,40,.18); --text:#1a1726; --muted:#6a6580; }
-  }
-  :root[data-theme="dark"]{ --bg:#0e0e12; --card:#17171e; --card-2:#1c1c25;
-    --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16); --text:#eceaf2; --muted:#9a97a8; }
-  :root[data-theme="light"]{ --bg:#f4f3f8; --card:#ffffff; --card-2:#fbfaff;
-    --line:rgba(20,16,40,.10); --line-2:rgba(20,16,40,.18); --text:#1a1726; --muted:#6a6580; }
-
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--text);
-    font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.6;
-    -webkit-font-smoothing:antialiased;min-height:100vh}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.62;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden}
   a{color:inherit;text-decoration:none}
-  .wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+  ::selection{background:var(--gold);color:#161006}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 28px}
 
-  /* hero */
-  header{position:relative;overflow:hidden;padding:80px 0 44px;text-align:center}
-  header::before{content:"";position:absolute;top:-40%;left:50%;transform:translateX(-50%);
-    width:680px;height:680px;
-    background:radial-gradient(circle,rgba(139,123,255,.22),transparent 62%);
-    filter:blur(20px);z-index:-1}
-  .kick{font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.24em;
-    text-transform:uppercase;color:var(--accent)}
-  h1{font-size:clamp(2rem,5.5vw,3.4rem);letter-spacing:-.02em;font-weight:700;margin:.4em 0 .3em}
-  h1 span{background:linear-gradient(120deg,var(--accent),var(--accent-2));
-    -webkit-background-clip:text;background-clip:text;color:transparent}
-  header p{color:var(--muted);max-width:46ch;margin:0 auto;font-size:1.05rem}
+  h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.04;letter-spacing:-.02em}
+  .mono{font-family:var(--mono)}
+  .gold{color:var(--gold)}
 
-  /* groups */
-  .group{padding:8px 0 40px}
-  .group-head{display:flex;align-items:baseline;gap:14px;margin:34px 0 18px;
-    padding-bottom:12px;border-bottom:1px solid var(--line)}
-  .group-head h2{font-size:1.25rem;font-weight:600;letter-spacing:-.01em}
-  .group-head .n{font-family:"Space Mono",monospace;font-size:.75rem;color:var(--muted)}
+  /* header */
+  header{position:sticky;top:0;z-index:50;background:rgba(15,15,19,.8);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{display:flex;align-items:center;gap:.55em;font-family:var(--display);font-weight:700;font-size:1.06rem}
+  .brand .k{width:22px;height:22px;border-radius:6px;background:var(--gold);color:#161006;
+    display:grid;place-items:center;font-size:.8rem;font-weight:800}
+  .nav .links{display:flex;gap:22px;font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;color:var(--muted)}
+  .nav .links a:hover{color:var(--ink)}
+  @media(max-width:720px){.nav .links{display:none}}
 
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  /* section rhythm */
+  .chapter{padding:clamp(64px,9vw,120px) 0;border-top:1px solid var(--line);position:relative}
+  .ch-tag{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:.72rem;
+    letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:24px}
+  .ch-tag .num{color:var(--faint)}
+  .ch-tag .ln{height:1px;flex:1;background:var(--line);max-width:120px}
+  h2.ch-title{font-size:clamp(1.9rem,4.6vw,3.1rem);max-width:20ch;margin-bottom:.5em}
+  .lead{color:var(--muted);font-size:clamp(1.05rem,1.6vw,1.2rem);max-width:60ch}
 
-  .card{position:relative;display:flex;flex-direction:column;gap:8px;
-    background:var(--card);border:1px solid var(--line);border-radius:14px;
-    padding:22px 22px 20px;transition:transform .18s ease,border-color .18s ease,background .18s}
-  .card:hover{transform:translateY(-4px);border-color:var(--line-2);background:var(--card-2)}
-  .card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-  .swatch{width:100%;height:96px;border-radius:9px;margin-bottom:6px;overflow:hidden;
-    border:1px solid var(--line);position:relative}
-  .badge{position:absolute;top:12px;right:14px;font-family:"Space Mono",monospace;
-    font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;
-    border-radius:999px;border:1px solid var(--line-2);color:var(--muted);
-    background:color-mix(in srgb,var(--card) 70%,transparent)}
-  .badge.skill{color:#0e0e12;background:linear-gradient(120deg,var(--accent),var(--accent-2));
-    border-color:transparent;font-weight:700}
-  .card h3{font-size:1.15rem;font-weight:600}
-  .card p{color:var(--muted);font-size:.94rem}
-  .go{margin-top:6px;font-family:"Space Mono",monospace;font-size:.78rem;color:var(--accent);
-    display:inline-flex;align-items:center;gap:.5em}
-  .go .a{transition:transform .18s ease}
-  .card:hover .go .a{transform:translateX(4px)}
+  /* HERO */
+  .hero{padding:clamp(70px,12vw,150px) 0 clamp(50px,7vw,90px);position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;top:-30%;right:-10%;width:620px;height:620px;
+    background:radial-gradient(circle,var(--gold-soft),transparent 62%);filter:blur(20px);z-index:-1}
+  .eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+  .hero h1{font-size:clamp(2.6rem,7.2vw,5.4rem);font-weight:800;max-width:16ch;margin:.34em 0 .5em;letter-spacing:-.03em}
+  .hero h1 em{font-style:normal;color:var(--gold)}
+  .hero .lead{max-width:54ch;font-size:clamp(1.1rem,1.8vw,1.35rem)}
 
-  /* swatch fills */
-  .sw-alonzo{background:
-    radial-gradient(90% 120% at 70% 30%,rgba(247,148,29,.5),transparent 60%),
-    linear-gradient(135deg,#16100d,#2a201a)}
-  .sw-alonzo .delta{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
-    width:0;height:0;border-left:26px solid transparent;border-right:26px solid transparent;
-    border-bottom:46px solid transparent;
-    background:linear-gradient(135deg,#b41e24,#f7941d);
-    clip-path:polygon(50% 0,100% 100%,0 100%);width:52px;height:46px;border:0;
-    filter:drop-shadow(0 6px 16px rgba(228,73,28,.5))}
-  .sw-voxel{background:linear-gradient(180deg,#8fc6ff 0 55%,#6aa5e6 55% 100%);
-    background-size:100% 100%}
-  .sw-voxel::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;
-    background:
-      linear-gradient(90deg,#5c9a34 0 25%,#6ab04c 25% 50%,#5c9a34 50% 75%,#6ab04c 75% 100%);
-    box-shadow:inset 0 6px 0 rgba(255,255,255,.12), inset 0 -40px 0 -20px #7a5a3a;
-    image-rendering:pixelated}
-  .sw-basic{filter:saturate(.55) brightness(.92)}
+  /* signature: skills off -> on toggle */
+  .toggle-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:40px 0 8px}
+  .toggle{width:132px;height:60px;border-radius:40px;border:1px solid var(--line-2);position:relative;
+    background:var(--bg-2);flex:none}
+  .toggle .knob{position:absolute;top:5px;left:6px;width:48px;height:48px;border-radius:50%;
+    background:var(--faint);transition:left .5s cubic-bezier(.5,1.4,.4,1),background .5s;
+    display:grid;place-items:center;font-family:var(--mono);font-size:.6rem;color:#161006;font-weight:700}
+  .toggle.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 10px 30px rgba(230,180,80,.2)}
+  .toggle.on .knob{left:78px;background:var(--gold)}
+  .toggle-labels{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+  .toggle-labels b{color:var(--gold);font-weight:700}
+  .scrollcue{margin-top:44px;font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--faint);display:flex;align-items:center;gap:12px}
+  .scrollcue .ln{width:40px;height:1px;background:var(--gold)}
 
-  footer{border-top:1px solid var(--line);margin-top:20px;padding:26px 0 46px;
-    text-align:center;color:var(--muted);font-size:.85rem}
-  .theme{position:fixed;top:16px;right:18px;font-family:"Space Mono",monospace;
-    font-size:.72rem;color:var(--muted);background:var(--card);border:1px solid var(--line);
-    padding:7px 12px;border-radius:999px;cursor:pointer}
-  .theme:hover{border-color:var(--line-2);color:var(--text)}
+  /* analogy split (junior vs senior) */
+  .split{display:grid;grid-template-columns:1fr auto 1fr;gap:0;margin-top:44px;
+    border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .split .col{padding:30px 28px}
+  .split .col .t{font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:1em;color:var(--faint)}
+  .split .col.after .t{color:var(--gold)}
+  .split .col h3{font-size:1.4rem;margin-bottom:.4em;font-weight:700}
+  .split .col p{color:var(--muted);font-size:.98rem}
+  .split .col.before{background:repeating-linear-gradient(45deg,transparent,transparent 8px,rgba(236,231,220,.02) 8px,rgba(236,231,220,.02) 16px)}
+  .split .col.after{background:linear-gradient(120deg,var(--gold-soft),transparent 70%)}
+  .split .mid{display:flex;align-items:center;justify-content:center;padding:0 8px;
+    border-left:1px solid var(--line);border-right:1px solid var(--line);color:var(--gold);font-size:1.6rem}
+  @media(max-width:720px){.split{grid-template-columns:1fr}
+    .split .mid{border:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px;transform:rotate(90deg)}}
+
+  /* code / SKILL.md card */
+  .codecard{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:36px;background:var(--bg-2)}
+  .codecard .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);
+    font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+  .codecard .bar .dot{width:10px;height:10px;border-radius:50%;background:var(--line-2)}
+  .codecard .bar .fn{margin-left:8px;color:var(--ink)}
+  .codecard pre{margin:0;padding:22px 20px;overflow-x:auto;font-family:var(--mono);font-size:.82rem;line-height:1.75;color:#d7d2c7}
+  .codecard pre .c1{color:var(--faint)}
+  .codecard pre .k{color:var(--gold)}
+  .codecard pre .s{color:var(--green)}
+
+  .anno{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+  .anno .a{border:1px solid var(--line);border-radius:12px;padding:20px}
+  .anno .a b{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;color:var(--gold);display:block;margin-bottom:6px}
+  .anno .a p{color:var(--muted);font-size:.9rem}
+  @media(max-width:720px){.anno{grid-template-columns:1fr}}
+
+  /* find-skills callout */
+  .callout{border:1px solid var(--gold);border-radius:14px;padding:26px 26px;margin-top:34px;
+    background:linear-gradient(120deg,var(--gold-soft),transparent 65%)}
+  .callout .h{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  .callout h3{font-size:1.35rem;margin-bottom:.4em}
+  .callout p{color:var(--muted);font-size:.98rem;max-width:60ch}
+  .term{font-family:var(--mono);font-size:.82rem;background:var(--bg);border:1px solid var(--line);
+    border-radius:8px;padding:12px 14px;margin-top:16px;color:var(--muted);overflow-x:auto}
+  .term .p{color:var(--gold)} .term .o{color:var(--ink)}
+
+  /* prompt block */
+  .prompt{margin-top:30px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2);overflow:hidden}
+  .prompt .pl{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);padding:12px 18px;border-bottom:1px solid var(--line);display:block}
+  .prompt .txt{padding:18px 20px;font-family:var(--mono);font-size:.9rem;line-height:1.7;color:var(--ink)}
+  .prompt .txt .caret{color:var(--gold)}
+
+  /* skills chips */
+  .skills{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .skills .sl{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-right:4px}
+  .chip{font-family:var(--mono);font-size:.76rem;padding:6px 12px;border-radius:999px;
+    border:1px solid var(--line-2);color:var(--ink);display:inline-flex;align-items:center;gap:.5em}
+  .chip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold)}
+  .chip.fd::before{background:var(--gold)} .chip.tj::before{background:var(--cyan)}
+
+  /* before/after compare */
+  .compare{display:grid;grid-template-columns:1fr auto 1fr;gap:0;align-items:stretch;margin-top:34px}
+  .ba{display:block;border:1px solid var(--line);padding:16px;transition:transform .18s,border-color .18s}
+  .ba:hover{transform:translateY(-3px);border-color:var(--line-2)}
+  .ba.before{border-radius:14px 0 0 14px}
+  .ba.after{border-radius:0 14px 14px 0;border-color:var(--gold-2)}
+  .ba .swatch{height:150px;border-radius:9px;overflow:hidden;position:relative;border:1px solid var(--line)}
+  .ba .meta{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+  .ba .tag{font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;
+    padding:3px 9px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted)}
+  .ba.after .tag{background:var(--gold);color:#161006;border-color:transparent;font-weight:700}
+  .ba .meta .go{font-family:var(--mono);font-size:.74rem;color:var(--gold)}
+  .ba .name{font-family:var(--display);font-weight:600;font-size:1.1rem;margin-top:6px}
+  .ba .sub{color:var(--muted);font-size:.85rem}
+  .compare .lvl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    padding:0 18px;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .compare .lvl .ar{font-size:1.6rem;line-height:1}
+  @media(max-width:720px){.compare{grid-template-columns:1fr}
+    .ba.before{border-radius:14px 14px 0 0}.ba.after{border-radius:0 0 14px 14px}
+    .compare .lvl{flex-direction:row;padding:12px}.compare .lvl .ar{transform:rotate(90deg)}}
+
+  /* swatch fills (stylized previews) */
+  .sw-basic{filter:saturate(.35) brightness(.82) contrast(.95)}
+  .sw-basic::after{content:"";position:absolute;inset:0;background:rgba(15,15,19,.35)}
+  .sw-alonzo{background:radial-gradient(90% 120% at 70% 30%,rgba(247,148,29,.55),transparent 60%),linear-gradient(135deg,#16100d,#2a201a)}
+  .sw-alonzo .delta{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:52px;height:44px;
+    clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(135deg,#b41e24,#f7941d)}
+  .sw-voxel{background:linear-gradient(180deg,#8fc6ff 0 55%,#6aa5e6 55% 100%)}
+  .sw-voxel::before{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;
+    background:linear-gradient(90deg,#5c9a34 0 25%,#6ab04c 25% 50%,#5c9a34 50% 75%,#6ab04c 75% 100%);
+    box-shadow:inset 0 6px 0 rgba(255,255,255,.12),inset 0 -30px 0 -16px #7a5a3a}
+  .sw-dvitva{background:radial-gradient(60% 60% at 72% 34%,rgba(8,145,178,.22),transparent 55%),
+    radial-gradient(55% 60% at 26% 10%,rgba(124,58,237,.24),transparent 55%),linear-gradient(160deg,#0A1220,#0F1B2D)}
+  .sw-dvitva .helix{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(4deg);width:66px;height:56px}
+  .sw-dvitva .helix i{position:absolute;top:0;bottom:0;width:2px;border-radius:2px}
+  .sw-dvitva .helix i:nth-child(1){left:20px;background:#9d6bff} .sw-dvitva .helix i:nth-child(2){right:20px;background:#22d3ee}
+  .sw-dvitva .helix::before{content:"";position:absolute;left:22px;right:22px;top:50%;height:1px;transform:translateY(-50%);background:rgba(148,163,184,.4)}
+
+  /* takeaway */
+  .take{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+  .take .t{border:1px solid var(--line);border-radius:14px;padding:24px}
+  .take .t .n{font-family:var(--mono);font-size:.7rem;color:var(--gold);letter-spacing:.1em}
+  .take .t h3{font-size:1.2rem;margin:.4em 0 .3em}
+  .take .t p{color:var(--muted);font-size:.92rem}
+  @media(max-width:720px){.take{grid-template-columns:1fr}}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--faint);font-size:.85rem}
+  .footgrid{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+  footer a{color:var(--muted)} footer a:hover{color:var(--ink)}
+
+  /* reveal */
+  .rise{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.3,1)}
+  .rise.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto}
+    .rise{opacity:1;transform:none}.toggle .knob{transition:none}}
 </style>
 </head>
 <body>
-<button class="theme" id="theme">◐ theme</button>
 
 <header>
-  <div class="wrap">
-    <span class="kick">Local project hub</span>
-    <h1>Everything we <span>built</span></h1>
-    <p>Four self-contained pages, two of each — a plain first pass and a polished,
-       skill-guided version. Click any card to open it.</p>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="k">S</span> Skills, demonstrated</a>
+    <nav class="links">
+      <a href="#what">what</a><a href="#skillmd">skill.md</a>
+      <a href="#alonzo">alonzo</a><a href="#dvitva">dvitva</a><a href="#minecraft">minecraft</a>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-
-  <section class="group">
-    <div class="group-head">
-      <h2>Alonzo AI — company site</h2>
-      <span class="n">2 versions</span>
-    </div>
-    <div class="grid">
-      <a class="card" href="alonzoai(skill).html">
-        <div class="swatch sw-alonzo"><span class="badge skill">Skill</span><span class="delta"></span></div>
-        <h3>Alonzo AI · polished</h3>
-        <p>Warm "furnace" palette, the real delta logo as a glowing hero, Fraunces + mono type. Built with the frontend-design skill.</p>
-        <span class="go">Open <span class="a">→</span></span>
-      </a>
-      <a class="card" href="alonzoai(basic).html">
-        <div class="swatch sw-alonzo sw-basic"><span class="badge">Basic</span><span class="delta"></span></div>
-        <h3>Alonzo AI · basic</h3>
-        <p>The straightforward first pass — dark theme, simple cards, system fonts. No skill.</p>
-        <span class="go">Open <span class="a">→</span></span>
-      </a>
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">A demo · Claude Code + Skills</span>
+      <h1>Ten years of experience, handed to your agent <em>before it starts</em>.</h1>
+      <p class="lead">A skill is a folder of hard-won know-how an agent reads before it works.
+        Same model. Same prompt. Sharper results. Here is the proof — three builds, each shown without a skill and with one.</p>
+      <div class="toggle-wrap">
+        <div class="toggle" id="tog"><span class="knob" id="knob">off</span></div>
+        <div class="toggle-labels">skills: <span id="togtxt">off</span> — <b>flip it and the output changes</b></div>
+      </div>
+      <div class="scrollcue"><span class="ln"></span> scroll to see the difference</div>
     </div>
   </section>
 
-  <section class="group">
-    <div class="group-head">
-      <h2>Voxel game — block sandbox</h2>
-      <span class="n">2 versions</span>
-    </div>
-    <div class="grid">
-      <a class="card" href="minecraft(skill).html">
-        <div class="swatch sw-voxel"><span class="badge skill">Skill</span></div>
-        <h3>VOXELCROFT · polished</h3>
-        <p>Chunk-meshed terrain, painted pixel textures, trees, water, physics and a designed HUD. Built with the Three.js skills.</p>
-        <span class="go">Play <span class="a">→</span></span>
-      </a>
-      <a class="card" href="minecraft(basic).html">
-        <div class="swatch sw-voxel sw-basic"><span class="badge">Basic</span></div>
-        <h3>Mini Voxel Game · basic</h3>
-        <p>A simple sandbox — flat-shaded cubes, four block types, click to break and place. No skill.</p>
-        <span class="go">Play <span class="a">→</span></span>
-      </a>
+  <!-- 01 WHAT IS A SKILL -->
+  <section class="chapter" id="what">
+    <div class="wrap">
+      <div class="ch-tag rise"><span class="num">01</span><span>What is a skill?</span><span class="ln"></span></div>
+      <h2 class="ch-title rise">Like hiring a specialist — and getting their ten years for free.</h2>
+      <p class="lead rise">A base model is a brilliant generalist. A skill hands it a specialist's playbook for one
+        kind of work: the patterns that hold up, the traps to avoid, the taste that separates a first draft from a finished piece.
+        The agent loads it on demand and follows it <em>instead of</em> its default instincts.</p>
+
+      <div class="split rise">
+        <div class="col before">
+          <div class="t">Without a skill</div>
+          <h3>Confident, but generic</h3>
+          <p>It reaches for the safest default — the layout, palette and structure it has seen a thousand times. Correct. Forgettable.</p>
+        </div>
+        <div class="mid">→</div>
+        <div class="col after">
+          <div class="t">With a skill</div>
+          <h3>Opinionated, and grounded</h3>
+          <p>It works like someone who has shipped this before: a point of view, deliberate choices, and the details a junior skips.</p>
+        </div>
+      </div>
     </div>
   </section>
 
+  <!-- 02 SKILL.md -->
+  <section class="chapter" id="skillmd">
+    <div class="wrap">
+      <div class="ch-tag rise"><span class="num">02</span><span>What is a SKILL.md?</span><span class="ln"></span></div>
+      <h2 class="ch-title rise">It's just Markdown. That's the point.</h2>
+      <p class="lead rise">A skill is a plain <span class="mono gold">SKILL.md</span> file: a little frontmatter up top, then
+        instructions in prose. No code to run, no API — the agent reads it like a brief and works to it.</p>
+
+      <div class="codecard rise">
+        <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="fn mono">frontend-design/SKILL.md</span></div>
+<pre><span class="c1">---</span>
+<span class="k">name</span>: frontend-design
+<span class="k">description</span>: <span class="s">Guidance for distinctive, intentional visual
+  design when building new UI — aesthetic direction,
+  typography, and choices that don't read as templated.</span>
+<span class="c1">---</span>
+
+<span class="c1"># Frontend Design</span>
+
+Approach this as the design lead at a small studio known for
+giving every client an identity that couldn't be mistaken
+for anyone else's...
+
+<span class="c1">## Design principles</span>
+- The hero is a thesis. Open with the most characteristic thing.
+- Typography carries the personality of the page.
+- Structure is information — devices should encode something true.
+- Spend your boldness in one place; keep everything else quiet.</pre>
+      </div>
+
+      <div class="anno rise">
+        <div class="a"><b>name</b><p>The handle the agent calls it by.</p></div>
+        <div class="a"><b>description</b><p>How the agent decides it's relevant — this line is what gets matched during discovery.</p></div>
+        <div class="a"><b>the body</b><p>The actual know-how: principles, patterns, and gotchas the agent follows in place of its defaults.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 ALONZO — one skill -->
+  <section class="chapter" id="alonzo">
+    <div class="wrap">
+      <div class="ch-tag rise"><span class="num">03</span><span>Demo · Alonzo AI</span><span class="ln"></span></div>
+      <h2 class="ch-title rise">One prompt. One skill.</h2>
+      <p class="lead rise">First, a plain build. Then the same request with the <span class="mono gold">frontend-design</span> skill switched on —
+        which pushed it to pull the real company logo, build a custom type system, and commit to a palette instead of a template.</p>
+
+      <div class="prompt rise">
+        <span class="pl">the prompt (with skill)</span>
+        <div class="txt"><span class="caret">›</span> build the Alonzo AI site again, but use this skill for the
+          frontend — pull the actual company logo, make it visually beautiful.</div>
+      </div>
+      <div class="skills rise">
+        <span class="sl">skill used</span>
+        <span class="chip fd">frontend-design</span>
+      </div>
+
+      <div class="compare rise">
+        <a class="ba before" href="alonzoai(basic).html">
+          <div class="swatch sw-alonzo sw-basic"><span class="delta"></span></div>
+          <div class="meta"><span class="tag">Without skill</span><span class="go">open →</span></div>
+          <div class="name">Plain HTML &amp; CSS</div>
+          <div class="sub">Dark template, system fonts, generic cards.</div>
+        </a>
+        <div class="lvl"><span class="ar">→</span><span>level up</span></div>
+        <a class="ba after" href="alonzoai(skill).html">
+          <div class="swatch sw-alonzo"><span class="delta"></span></div>
+          <div class="meta"><span class="tag">With skill</span><span class="go">open →</span></div>
+          <div class="name">A designed identity</div>
+          <div class="sub">Real delta logo, "furnace" palette, Fraunces + mono.</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 DVITVA — many skills via find-skills -->
+  <section class="chapter" id="dvitva">
+    <div class="wrap">
+      <div class="ch-tag rise"><span class="num">04</span><span>Demo · Dvitva AI</span><span class="ln"></span></div>
+      <h2 class="ch-title rise">The agent found the skills itself — and used several.</h2>
+      <p class="lead rise">This one is a Three.js website. You don't have to name the skill: the agent searches what's installed,
+        matches by description, and can pull in <em>several at once</em> — the Three.js set for the 3D, plus frontend-design for the identity.</p>
+
+      <div class="callout rise">
+        <div class="h">◇ find-skills</div>
+        <h3>Discovery, not guesswork.</h3>
+        <p>Skills are installed once, then the agent finds the right ones on demand — reading each skill's
+          <span class="mono">description</span> and selecting the matches for the task in front of it.</p>
+        <div class="term"><span class="p">$</span> <span class="o">npx skills add CloudAI-X/threejs-skills</span>   <span style="color:var(--faint)"># installs 10 skills</span><br>
+          <span class="p">›</span> <span class="o">agent → find-skills("build a 3D website")</span>  <span style="color:var(--faint)"># matches the set below</span></div>
+      </div>
+
+      <div class="prompt rise">
+        <span class="pl">the prompt</span>
+        <div class="txt"><span class="caret">›</span> make a Three.js site for dvitva.ai — one without a skill, one with.
+          then: improve the skill one, use the frontend-design skill too, and match their real brand colours.</div>
+      </div>
+      <div class="skills rise">
+        <span class="sl">skills used</span>
+        <span class="chip tj">threejs-fundamentals</span>
+        <span class="chip tj">threejs-geometry</span>
+        <span class="chip tj">threejs-interaction</span>
+        <span class="chip tj">threejs-lighting</span>
+        <span class="chip tj">threejs-animation</span>
+        <span class="chip fd">frontend-design</span>
+      </div>
+
+      <div class="compare rise">
+        <a class="ba before" href="dvitva(basic).html">
+          <div class="swatch sw-dvitva sw-basic"><span class="helix"><i></i><i></i></span></div>
+          <div class="meta"><span class="tag">Without skill</span><span class="go">open →</span></div>
+          <div class="name">A rotating shape</div>
+          <div class="sub">One wireframe polyhedron, plain sections.</div>
+        </a>
+        <div class="lvl"><span class="ar">→</span><span>level up</span></div>
+        <a class="ba after" href="dvitva(skill).html">
+          <div class="swatch sw-dvitva"><span class="helix"><i></i><i></i></span></div>
+          <div class="meta"><span class="tag">With skills</span><span class="go">open →</span></div>
+          <div class="name">A Human × AI helix</div>
+          <div class="sub">Brand navy + purple/cyan, Devanagari, 22-language strip.</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 MINECRAFT -->
+  <section class="chapter" id="minecraft">
+    <div class="wrap">
+      <div class="ch-tag rise"><span class="num">05</span><span>Demo · Voxel game</span><span class="ln"></span></div>
+      <h2 class="ch-title rise">Same pattern, a different domain — a playable game.</h2>
+      <p class="lead rise">The Three.js skills carry knowledge a game needs: chunk meshing for performance, texture atlases,
+        raycasting to place and break blocks. Without them, you get colored cubes. With them, a world.</p>
+
+      <div class="prompt rise">
+        <span class="pl">the prompt</span>
+        <div class="txt"><span class="caret">›</span> build a Minecraft-style game with HTML/CSS and a JS engine — one using the
+          right skills, one without. the skill one should be beautiful and fully functional.</div>
+      </div>
+      <div class="skills rise">
+        <span class="sl">skills used</span>
+        <span class="chip tj">threejs-fundamentals</span>
+        <span class="chip tj">threejs-geometry</span>
+        <span class="chip tj">threejs-textures</span>
+        <span class="chip tj">threejs-interaction</span>
+        <span class="chip tj">threejs-lighting</span>
+        <span class="chip fd">frontend-design</span>
+      </div>
+
+      <div class="compare rise">
+        <a class="ba before" href="minecraft(basic).html">
+          <div class="swatch sw-voxel sw-basic"></div>
+          <div class="meta"><span class="tag">Without skill</span><span class="go">play →</span></div>
+          <div class="name">Mini Voxel Game</div>
+          <div class="sub">Flat-shaded cubes, four block types.</div>
+        </a>
+        <div class="lvl"><span class="ar">→</span><span>level up</span></div>
+        <a class="ba after" href="minecraft(skill).html">
+          <div class="swatch sw-voxel"></div>
+          <div class="meta"><span class="tag">With skills</span><span class="go">play →</span></div>
+          <div class="name">VOXELCROFT</div>
+          <div class="sub">Chunk-meshed terrain, painted textures, trees, water, a HUD.</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 TAKEAWAY -->
+  <section class="chapter" id="takeaway">
+    <div class="wrap">
+      <div class="ch-tag rise"><span class="num">06</span><span>The takeaway</span><span class="ln"></span></div>
+      <h2 class="ch-title rise">Skills don't change the model. They change what it knows walking in.</h2>
+      <div class="take rise">
+        <div class="t"><div class="n">01 · one skill</div><h3>Alonzo</h3><p>A single named skill turned a template into a designed identity.</p></div>
+        <div class="t"><div class="n">02 · found &amp; combined</div><h3>Dvitva</h3><p>The agent discovered several skills with find-skills and used them together.</p></div>
+        <div class="t"><div class="n">03 · a new domain</div><h3>Voxel game</h3><p>Domain skills carried the knowledge a working game needs.</p></div>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer class="wrap">
-  Self-contained HTML · the two games load Three.js from a CDN, so keep an internet connection for those.
+<footer>
+  <div class="wrap footgrid">
+    <span>© 2026 · A skills demo · built with Claude Code</span>
+    <span>frontend-design by <a href="https://github.com/anthropics/claude-code" target="_blank" rel="noopener">Anthropic</a> · threejs skills via <a href="https://skills.sh/CloudAI-X/threejs-skills" target="_blank" rel="noopener">CloudAI-X</a></span>
+  </div>
 </footer>
 
 <script>
-  // theme toggle (defaults to the OS preference)
-  const btn = document.getElementById("theme");
-  btn.addEventListener("click", () => {
-    const cur = document.documentElement.getAttribute("data-theme")
-      || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
-  });
+  // hero toggle: flips off -> on shortly after load
+  const tog=document.getElementById("tog"), knob=document.getElementById("knob"), txt=document.getElementById("togtxt");
+  function flipOn(){ tog.classList.add("on"); knob.textContent="on"; txt.textContent="on"; }
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches){ setTimeout(flipOn, 900); }
+  else { flipOn(); }
+  tog.addEventListener("click", ()=>{ const on=tog.classList.toggle("on");
+    knob.textContent=on?"on":"off"; txt.textContent=on?"on":"off"; });
+
+  // scroll reveal
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);} }),
+    {threshold:.12,rootMargin:"0px 0px -6% 0px"});
+  document.querySelectorAll(".rise").forEach(el=>io.observe(el));
+  // backstop: never leave content hidden if a viewer doesn't scroll
+  setTimeout(()=>document.querySelectorAll(".rise:not(.in)").forEach(el=>el.classList.add("in")), 5000);
 </script>
 </body>
 </html>

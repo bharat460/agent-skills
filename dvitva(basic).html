@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dvitva.ai — Human x AI</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #0f1b2d; color: #e9eefb; line-height: 1.6;
+  }
+  a { color: inherit; text-decoration: none; }
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  header {
+    border-bottom: 1px solid #24304a; position: sticky; top: 0;
+    background: #0f1b2d; z-index: 10;
+  }
+  nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-size: 22px; font-weight: bold; color: #a78bfa; }
+  nav ul { display: flex; gap: 22px; list-style: none; }
+  nav ul a { color: #cbd5e1; font-size: 14px; }
+  nav ul a:hover { color: #fff; }
+
+  .hero { display: flex; align-items: center; gap: 30px; padding: 60px 0; flex-wrap: wrap; }
+  .hero-text { flex: 1 1 340px; }
+  .hero h1 { font-size: 42px; line-height: 1.2; margin-bottom: 16px; }
+  .hero h1 span { color: #a78bfa; }
+  .hero p { color: #94a3b8; font-size: 18px; margin-bottom: 24px; max-width: 460px; }
+  .btn {
+    display: inline-block; background: #7c3aed; color: #fff; padding: 12px 22px;
+    border-radius: 6px; font-size: 15px; border: none; cursor: pointer;
+  }
+  .btn:hover { background: #6d28d9; }
+  .btn.alt { background: transparent; border: 1px solid #3a4a68; margin-left: 8px; }
+
+  #canvas-wrap { flex: 1 1 340px; height: 360px; }
+  canvas { display: block; }
+
+  .section { padding: 50px 0; border-top: 1px solid #24304a; }
+  .section h2 { font-size: 28px; margin-bottom: 8px; }
+  .section .sub { color: #94a3b8; margin-bottom: 28px; }
+
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .card {
+    background: #16223a; border: 1px solid #24304a; border-radius: 8px; padding: 22px;
+  }
+  .card h3 { font-size: 20px; margin-bottom: 6px; color: #a78bfa; }
+  .card .tag { font-size: 12px; color: #7dd3fc; margin-bottom: 10px; }
+  .card p { color: #cbd5e1; font-size: 15px; }
+  @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
+
+  .contact { text-align: center; }
+  .contact a.email { color: #7dd3fc; font-size: 20px; }
+
+  footer { padding: 30px 0; border-top: 1px solid #24304a; color: #94a3b8; font-size: 13px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <nav>
+      <div class="logo">Dvitva</div>
+      <ul>
+        <li><a href="#products">Products</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>AI that speaks <span>India</span></h1>
+      <p>Dvitva builds research-grade AI that understands 22 Indian languages —
+         from the research lab to your enterprise.</p>
+      <a class="btn" href="#contact">Get in touch</a>
+      <a class="btn alt" href="#products">Products</a>
+    </div>
+    <div id="canvas-wrap"></div>
+  </section>
+
+  <section class="section" id="products">
+    <h2>Our Products</h2>
+    <p class="sub">Four ways to work with us.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Forge</h3>
+        <div class="tag">No-code voice agents</div>
+        <p>Build multilingual voice agents in minutes. On-premises, CRM/ERP integration, 22 Indian languages. ₹100 setup + ₹3 per call.</p>
+      </div>
+      <div class="card">
+        <h3>Edge</h3>
+        <div class="tag">Outsourced R&amp;D</div>
+        <p>Research to deployment — strategy, model training, data engineering and benchmarking for pharma, finance, legal and insurance.</p>
+      </div>
+      <div class="card">
+        <h3>Catalyst</h3>
+        <div class="tag">Co-creation partnership</div>
+        <p>We co-build the product and share the IP. You bring the domain expertise, we bring the AI/ML mastery.</p>
+      </div>
+      <div class="card">
+        <h3>Academy</h3>
+        <div class="tag">Team enablement</div>
+        <p>Training on LLMs, fine-tuning, prompt engineering and MLOps — from small teams to large GCCs.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact">
+    <h2>Get in touch</h2>
+    <p class="sub">Let's talk about your AI project.</p>
+    <p><a class="email" href="mailto:contact@dvitva.ai">contact@dvitva.ai</a></p>
+    <p style="color:#94a3b8;margin-top:8px">+91 99669 92217</p>
+  </section>
+</div>
+
+<footer>
+  <div class="container">© 2026 Dvitva.ai — Human x AI. Independent rebuild.</div>
+</footer>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+// basic three.js hero: a rotating wireframe icosahedron
+const wrap = document.getElementById("canvas-wrap");
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+camera.position.z = 4;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+wrap.appendChild(renderer.domElement);
+
+// lights
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+const light = new THREE.DirectionalLight(0xa78bfa, 1.2);
+light.position.set(3, 3, 5);
+scene.add(light);
+
+// shape: solid + wireframe overlay
+const geo = new THREE.IcosahedronGeometry(1.4, 1);
+const mesh = new THREE.Mesh(
+  geo,
+  new THREE.MeshStandardMaterial({ color: 0x7c3aed, roughness: 0.4, metalness: 0.3, flatShading: true })
+);
+scene.add(mesh);
+
+const wire = new THREE.LineSegments(
+  new THREE.WireframeGeometry(geo),
+  new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.5 })
+);
+scene.add(wire);
+
+// a few background points
+const pts = new Float32Array(300 * 3);
+for (let i = 0; i < pts.length; i++) pts[i] = (Math.random() - 0.5) * 12;
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute("position", new THREE.BufferAttribute(pts, 3));
+scene.add(new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.03 })));
+
+// controls (drag to rotate)
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.enableZoom = false;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 1.2;
+
+function animate() {
+  requestAnimationFrame(animate);
+  mesh.rotation.y += 0.003;
+  wire.rotation.copy(mesh.rotation);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener("resize", () => {
+  camera.aspect = wrap.clientWidth / wrap.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+});
+</script>
+</body>
+</html>
