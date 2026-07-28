@@ -118,6 +118,45 @@
     border-radius:8px;padding:12px 14px;margin-top:16px;color:var(--muted);overflow-x:auto}
   .term .p{color:var(--gold)} .term .o{color:var(--ink)}
 
+  /* install: animated terminal ("how to install a skill") */
+  .termbox{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:36px;background:#0b0b0f;
+    box-shadow:0 24px 60px -34px rgba(0,0,0,.85)}
+  .termbar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);
+    font-family:var(--mono);font-size:.72rem;color:var(--faint)}
+  .termbar .d{width:11px;height:11px;border-radius:50%}
+  .termbar .d.r{background:#ff5f57}.termbar .d.y{background:#febc2e}.termbar .d.g{background:#28c840}
+  .termbar .tt{margin-left:8px}
+  .termbody{padding:20px 20px 24px;font-family:var(--mono);font-size:.84rem;line-height:1.9;
+    min-height:288px;white-space:pre-wrap;word-break:break-word}
+  .termbody .pr{color:var(--gold)} .termbody .cmd{color:var(--ink)}
+  .termbody .ok{color:var(--green)} .termbody .pt{color:var(--gold)} .termbody .rc{color:var(--cyan)}
+  .termbody .dim{color:var(--faint)}
+  .termbody .cur{display:inline-block;width:8px;height:1.02em;vertical-align:-2px;background:var(--gold);
+    animation:blink 1.05s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+  .steps .s{border:1px solid var(--line);border-radius:12px;padding:18px 18px}
+  .steps .s .k{font-family:var(--mono);font-size:.72rem;color:var(--gold);letter-spacing:.06em;margin-bottom:8px}
+  .steps .s p{color:var(--muted);font-size:.9rem}
+  .steps .s code{font-family:var(--mono);color:var(--ink);font-size:.84em}
+  @media(max-width:720px){.steps{grid-template-columns:1fr}}
+
+  /* ponytail: code before/after */
+  .codecompare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:34px;align-items:stretch}
+  .codecompare .codecard{margin-top:0;display:flex;flex-direction:column}
+  .codecompare .codecard pre{flex:1}
+  .codecard.win{border-color:var(--gold-2)}
+  .codecard.win .bar{border-bottom-color:rgba(230,180,80,.4)}
+  .codecard .bar .st{margin-left:auto;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--faint)}
+  .codecard.win .bar .st{color:var(--gold)}
+  .codecard pre.sm{font-size:.75rem;line-height:1.72}
+  .codecard pre .n{color:#c98aff}
+  .metric{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;font-family:var(--mono);font-size:.72rem}
+  .metric .m{border:1px solid var(--line-2);border-radius:999px;padding:6px 13px;color:var(--muted)}
+  .metric .m b{color:var(--gold)}
+  @media(max-width:720px){.codecompare{grid-template-columns:1fr}}
+
   /* prompt block */
   .prompt{margin-top:30px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2);overflow:hidden}
   .prompt .pl{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;
@@ -172,7 +211,7 @@
   .sw-dvitva .helix::before{content:"";position:absolute;left:22px;right:22px;top:50%;height:1px;transform:translateY(-50%);background:rgba(148,163,184,.4)}
 
   /* takeaway */
-  .take{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+  .take{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:40px}
   .take .t{border:1px solid var(--line);border-radius:14px;padding:24px}
   .take .t .n{font-family:var(--mono);font-size:.7rem;color:var(--gold);letter-spacing:.1em}
   .take .t h3{font-size:1.2rem;margin:.4em 0 .3em}
@@ -196,8 +235,8 @@
   <div class="wrap nav">
     <a class="brand" href="#top"><span class="k">S</span> Skills, demonstrated</a>
     <nav class="links">
-      <a href="#what">what</a><a href="#skillmd">skill.md</a>
-      <a href="#alonzo">alonzo</a><a href="#dvitva">dvitva</a><a href="#minecraft">minecraft</a>
+      <a href="#what">what</a><a href="#skillmd">skill.md</a><a href="#install">install</a>
+      <a href="#alonzo">alonzo</a><a href="#dvitva">dvitva</a><a href="#minecraft">voxel</a><a href="#ponytail">ponytail</a>
     </nav>
   </div>
 </header>
@@ -281,18 +320,42 @@ for anyone else's...
     </div>
   </section>
 
-  <!-- 03 ALONZO — one skill -->
+  <!-- 03 INSTALL — how you get a skill -->
+  <section class="chapter" id="install">
+    <div class="wrap">
+      <div class="ch-tag rise"><span class="num">03</span><span>How do you get one?</span><span class="ln"></span></div>
+      <h2 class="ch-title rise">One command. The registry is just GitHub.</h2>
+      <p class="lead rise">There's no store to browse and no config to hand-write. You <span class="mono gold">find</span> a skill by
+        what it does, <span class="mono gold">add</span> it from any public repo, and Claude Code picks it up on the next session.
+        Watch it install <span class="mono">ponytail</span> — the skill we feature next.</p>
+
+      <div class="termbox rise">
+        <div class="termbar">
+          <span class="d r"></span><span class="d y"></span><span class="d g"></span>
+          <span class="tt">zsh — installing a skill</span>
+        </div>
+        <div class="termbody" id="term" aria-label="terminal demo: finding and installing a skill"></div>
+      </div>
+
+      <div class="steps rise">
+        <div class="s"><div class="k">find</div><p>Search 900+ skills by description. <code>npx skills find design</code> returns the ones that match your task.</p></div>
+        <div class="s"><div class="k">add</div><p>Install from any public repo. <code>npx skills add owner/name</code> writes the <code>SKILL.md</code> into <code>~/.claude/skills/</code>.</p></div>
+        <div class="s"><div class="k">use</div><p>Nothing else to wire up. The agent reads the description and reaches for the skill when the work fits.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 ALONZO — one skill -->
   <section class="chapter" id="alonzo">
     <div class="wrap">
-      <div class="ch-tag rise"><span class="num">03</span><span>Demo · Alonzo AI</span><span class="ln"></span></div>
+      <div class="ch-tag rise"><span class="num">04</span><span>Demo · Alonzo AI</span><span class="ln"></span></div>
       <h2 class="ch-title rise">One prompt. One skill.</h2>
       <p class="lead rise">First, a plain build. Then the same request with the <span class="mono gold">frontend-design</span> skill switched on —
         which pushed it to pull the real company logo, build a custom type system, and commit to a palette instead of a template.</p>
 
       <div class="prompt rise">
-        <span class="pl">the prompt (with skill)</span>
-        <div class="txt"><span class="caret">›</span> build the Alonzo AI site again, but use this skill for the
-          frontend — pull the actual company logo, make it visually beautiful.</div>
+        <span class="pl">the prompt</span>
+        <div class="txt"><span class="caret">›</span> Build the Alonzo AI site — https://alonzoai.in</div>
       </div>
       <div class="skills rise">
         <span class="sl">skill used</span>
@@ -317,27 +380,29 @@ for anyone else's...
     </div>
   </section>
 
-  <!-- 04 DVITVA — many skills via find-skills -->
+  <!-- 05 DVITVA — many skills via find-skills -->
   <section class="chapter" id="dvitva">
     <div class="wrap">
-      <div class="ch-tag rise"><span class="num">04</span><span>Demo · Dvitva AI</span><span class="ln"></span></div>
+      <div class="ch-tag rise"><span class="num">05</span><span>Demo · Dvitva AI</span><span class="ln"></span></div>
       <h2 class="ch-title rise">The agent found the skills itself — and used several.</h2>
       <p class="lead rise">This one is a Three.js website. You don't have to name the skill: the agent searches what's installed,
         matches by description, and can pull in <em>several at once</em> — the Three.js set for the 3D, plus frontend-design for the identity.</p>
 
       <div class="callout rise">
-        <div class="h">◇ find-skills</div>
-        <h3>Discovery, not guesswork.</h3>
-        <p>Skills are installed once, then the agent finds the right ones on demand — reading each skill's
-          <span class="mono">description</span> and selecting the matches for the task in front of it.</p>
+        <div class="h">◇ the find-skills skill</div>
+        <h3>One skill that unlocks the rest — and uses several at once.</h3>
+        <p><span class="mono">find-skills</span> is itself a skill. With it installed, the agent reads every skill's
+          <span class="mono">description</span>, matches the ones that fit the task, and pulls them in <em>together</em> —
+          so a single request can draw on many skills at once instead of just one.</p>
         <div class="term"><span class="p">$</span> <span class="o">npx skills add CloudAI-X/threejs-skills</span>   <span style="color:var(--faint)"># installs 10 skills</span><br>
-          <span class="p">›</span> <span class="o">agent → find-skills("build a 3D website")</span>  <span style="color:var(--faint)"># matches the set below</span></div>
+          <span class="p">›</span> <span class="o">find-skills("build a Three.js brand site")</span><br>
+          <span class="p">→</span> <span class="o">threejs-fundamentals, threejs-geometry, threejs-lighting,</span><br>
+          <span style="padding-left:1.2em"></span><span class="o">threejs-animation, frontend-design</span>   <span style="color:var(--faint)"># 5 skills, one task</span></div>
       </div>
 
       <div class="prompt rise">
         <span class="pl">the prompt</span>
-        <div class="txt"><span class="caret">›</span> make a Three.js site for dvitva.ai — one without a skill, one with.
-          then: improve the skill one, use the frontend-design skill too, and match their real brand colours.</div>
+        <div class="txt"><span class="caret">›</span> Build a Three.js site for Dvitva — https://dvitva.ai</div>
       </div>
       <div class="skills rise">
         <span class="sl">skills used</span>
@@ -367,18 +432,17 @@ for anyone else's...
     </div>
   </section>
 
-  <!-- 05 MINECRAFT -->
+  <!-- 06 MINECRAFT -->
   <section class="chapter" id="minecraft">
     <div class="wrap">
-      <div class="ch-tag rise"><span class="num">05</span><span>Demo · Voxel game</span><span class="ln"></span></div>
+      <div class="ch-tag rise"><span class="num">06</span><span>Demo · Voxel game</span><span class="ln"></span></div>
       <h2 class="ch-title rise">Same pattern, a different domain — a playable game.</h2>
       <p class="lead rise">The Three.js skills carry knowledge a game needs: chunk meshing for performance, texture atlases,
         raycasting to place and break blocks. Without them, you get colored cubes. With them, a world.</p>
 
       <div class="prompt rise">
         <span class="pl">the prompt</span>
-        <div class="txt"><span class="caret">›</span> build a Minecraft-style game with HTML/CSS and a JS engine — one using the
-          right skills, one without. the skill one should be beautiful and fully functional.</div>
+        <div class="txt"><span class="caret">›</span> Build a Minecraft-style game with HTML, CSS and a JS engine.</div>
       </div>
       <div class="skills rise">
         <span class="sl">skills used</span>
@@ -408,15 +472,71 @@ for anyone else's...
     </div>
   </section>
 
-  <!-- 06 TAKEAWAY -->
+  <!-- 07 PONYTAIL — a skill that makes the agent write LESS -->
+  <section class="chapter" id="ponytail">
+    <div class="wrap">
+      <div class="ch-tag rise"><span class="num">07</span><span>Featured skill · Ponytail</span><span class="ln"></span></div>
+      <h2 class="ch-title rise">Not every skill adds. This one takes away.</h2>
+      <p class="lead rise">Skills aren't only about how things look. <span class="mono gold">ponytail</span> drops a lazy senior engineer into the
+        agent — the one who reads your fifty lines, says nothing, and replaces them with one. It asks <em>should we even build this?</em>
+        before writing, and leans on what the language already gives you. Same task, the loop everyone
+        has hand-written at least once: tally how many times each item appears.</p>
+
+      <div class="codecompare rise">
+        <div class="codecard">
+          <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="fn mono">tally.py</span><span class="st">without ponytail</span></div>
+<pre class="sm"><span class="c1"># count occurrences of each item —</span>
+<span class="c1"># the loop that shows up in every codebase</span>
+<span class="k">def</span> <span class="n">count_items</span>(items):
+    counts = {}
+    <span class="k">for</span> item <span class="k">in</span> items:
+        <span class="k">if</span> item <span class="k">in</span> counts:
+            counts[item] += <span class="s">1</span>
+        <span class="k">else</span>:
+            counts[item] = <span class="s">1</span>
+    <span class="k">return</span> counts</pre>
+        </div>
+
+        <div class="codecard win">
+          <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="fn mono">tally.py</span><span class="st">with ponytail</span></div>
+<pre class="sm"><span class="k">from</span> collections <span class="k">import</span> <span class="n">Counter</span>
+
+<span class="c1"># same result — the standard library already did it</span>
+<span class="k">def</span> <span class="n">count_items</span>(items):
+    <span class="k">return</span> <span class="n">Counter</span>(items)
+
+
+<span class="c1"># note: ponytail didn't remove error handling —</span>
+<span class="c1"># there was none to add here. it removed the</span>
+<span class="c1"># reimplementation. Counter is tested and C-fast</span>
+<span class="c1"># and does exactly this; the hand-rolled loop is</span>
+<span class="c1"># just a slower path to the same dict. where a</span>
+<span class="c1"># try/except is genuinely needed, it stays — the</span>
+<span class="c1"># skill only cuts what a library already owns.</span></pre>
+        </div>
+      </div>
+
+      <div class="metric rise">
+        <span class="m"><b>9 lines</b> → 1</span>
+        <span class="m"><b>less</b> to test</span>
+        <span class="m"><b>fewer</b> tokens spent</span>
+        <span class="m">install: <b>npx skills add DietrichGebert/ponytail</b></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 TAKEAWAY -->
   <section class="chapter" id="takeaway">
     <div class="wrap">
-      <div class="ch-tag rise"><span class="num">06</span><span>The takeaway</span><span class="ln"></span></div>
+      <div class="ch-tag rise"><span class="num">08</span><span>The takeaway</span><span class="ln"></span></div>
       <h2 class="ch-title rise">Skills don't change the model. They change what it knows walking in.</h2>
       <div class="take rise">
         <div class="t"><div class="n">01 · one skill</div><h3>Alonzo</h3><p>A single named skill turned a template into a designed identity.</p></div>
         <div class="t"><div class="n">02 · found &amp; combined</div><h3>Dvitva</h3><p>The agent discovered several skills with find-skills and used them together.</p></div>
         <div class="t"><div class="n">03 · a new domain</div><h3>Voxel game</h3><p>Domain skills carried the knowledge a working game needs.</p></div>
+        <div class="t"><div class="n">04 · the other direction</div><h3>Ponytail</h3><p>A skill can also make the agent write less — discipline, not just decoration.</p></div>
       </div>
     </div>
   </section>
@@ -425,7 +545,7 @@ for anyone else's...
 <footer>
   <div class="wrap footgrid">
     <span>© 2026 · A skills demo · built with Claude Code</span>
-    <span>frontend-design by <a href="https://github.com/anthropics/claude-code" target="_blank" rel="noopener">Anthropic</a> · threejs skills via <a href="https://skills.sh/CloudAI-X/threejs-skills" target="_blank" rel="noopener">CloudAI-X</a></span>
+    <span>skills: <a href="https://github.com/anthropics/claude-code" target="_blank" rel="noopener">frontend-design</a> · <a href="https://skills.sh/CloudAI-X/threejs-skills" target="_blank" rel="noopener">threejs (CloudAI-X)</a> · <a href="https://github.com/DietrichGebert/ponytail" target="_blank" rel="noopener">ponytail</a></span>
   </div>
 </footer>
 
@@ -444,6 +564,67 @@ for anyone else's...
   document.querySelectorAll(".rise").forEach(el=>io.observe(el));
   // backstop: never leave content hidden if a viewer doesn't scroll
   setTimeout(()=>document.querySelectorAll(".rise:not(.in)").forEach(el=>el.classList.add("in")), 5000);
+
+  // install terminal — types `npx skills find` then `add ponytail`, on loop
+  (function(){
+    const term=document.getElementById("term"); if(!term) return;
+    const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // render model: each line is a typed command ($) or a colored output row
+    const lines=[
+      {t:'cmd', s:'npx skills find design'},
+      {t:'out', s:'⌕  searching 900+ skills on github…', c:'dim'},
+      {t:'out', s:'▸ anthropics/frontend-design   distinctive, non-templated UI', c:'pt'},
+      {t:'out', s:'▸ DietrichGebert/ponytail       write less code — ship less', c:'pt'},
+      {t:'out', s:'▸ CloudAI-X/threejs-skills      10 skills for 3D on the web', c:'pt'},
+      {t:'gap'},
+      {t:'cmd', s:'npx skills add DietrichGebert/ponytail'},
+      {t:'out', s:'✓ fetched SKILL.md from github', c:'ok'},
+      {t:'out', s:'✓ installed → ~/.claude/skills/ponytail', c:'ok'},
+      {t:'out', s:'↻ Claude Code picks it up next session', c:'rc'},
+    ];
+    const el=(cls,txt)=>{const s=document.createElement('span');if(cls)s.className=cls;s.textContent=txt;return s;};
+    const nl=()=>term.appendChild(document.createElement('br'));
+    const cursor=el('cur','');
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+    function renderStatic(){
+      term.textContent='';
+      for(const ln of lines){
+        if(ln.t==='gap'){nl();nl();continue;}
+        if(ln.t==='cmd'){term.appendChild(el('pr','$ '));term.appendChild(el('cmd',ln.s));nl();}
+        else{term.appendChild(el(ln.c,'  '+ln.s));nl();}
+      }
+    }
+
+    async function play(){
+      while(true){
+        term.textContent='';
+        for(const ln of lines){
+          if(ln.t==='gap'){nl();nl();await sleep(260);continue;}
+          if(ln.t==='cmd'){
+            term.appendChild(el('pr','$ '));
+            const c=el('cmd','');term.appendChild(c);term.appendChild(cursor);
+            for(const ch of ln.s){c.textContent+=ch;await sleep(30);}
+            cursor.remove();nl();await sleep(360);
+          } else {
+            term.appendChild(el(ln.c,'  '+ln.s));nl();await sleep(230);
+          }
+        }
+        term.appendChild(el('pr','$ '));term.appendChild(cursor);
+        await sleep(2800);
+      }
+    }
+
+    if(reduce){renderStatic();return;}
+    // only start when the terminal scrolls into view (saves work + feels intentional)
+    let started=false;
+    const tio=new IntersectionObserver(es=>es.forEach(e=>{
+      if(e.isIntersecting&&!started){started=true;tio.disconnect();play();}
+    }),{threshold:.35});
+    tio.observe(term);
+    // backstop start
+    setTimeout(()=>{if(!started){started=true;tio.disconnect();play();}},4000);
+  })();
 </script>
 </body>
 </html>
