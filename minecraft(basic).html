@@ -36,7 +36,7 @@
 <div id="info">
   WASD move · Space jump · Mouse look<br>
   Left click break · Right click place<br>
-  Keys 1-4 choose block
+  Keys 1-5 choose block
 </div>
 <div id="crosshair"></div>
 <div id="palette"></div>
@@ -74,16 +74,38 @@ scene.add(light);
 
 // --- blocks ---
 const TYPES = {
-  1: { name: "Grass", color: 0x6ab04c },
-  2: { name: "Dirt",  color: 0x8a5a34 },
-  3: { name: "Stone", color: 0x9a9a9a },
-  4: { name: "Wood",  color: 0xb5854b },
+  1: { name: "Grass",  color: 0x6ab04c },
+  2: { name: "Dirt",   color: 0x8a5a34 },
+  3: { name: "Stone",  color: 0x9a9a9a },
+  4: { name: "Wood",   color: 0xb5854b },
+  5: { name: "Leaves", color: 0x3f7a2f },
 };
 let current = 1;
 
 const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+
+// crude block texture: base colour with a bit of random grain (same on every face)
+const clamp = (v) => Math.max(0, Math.min(255, v | 0));
+function makeTex(hex) {
+  const S = 8, cv = document.createElement("canvas");
+  cv.width = cv.height = S;
+  const c = cv.getContext("2d");
+  const r = (hex >> 16) & 255, g = (hex >> 8) & 255, b = hex & 255;
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      const j = (Math.random() - 0.5) * 46;
+      c.fillStyle = `rgb(${clamp(r + j)},${clamp(g + j)},${clamp(b + j)})`;
+      c.fillRect(x, y, 1, 1);
+    }
+  const t = new THREE.CanvasTexture(cv);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
 const mats = {};
-for (const t in TYPES) mats[t] = new THREE.MeshLambertMaterial({ color: TYPES[t].color });
+for (const t in TYPES) mats[t] = new THREE.MeshLambertMaterial({ map: makeTex(TYPES[t].color) });
 
 const blocks = new Map();               // "x,y,z" -> mesh
 const meshList = [];                    // for raycasting
@@ -107,16 +129,31 @@ function removeBlock(m) {
 const isSolid = (x, y, z) => blocks.has(key(x, y, z));
 
 // --- build a small world with a couple of gentle hills ---
-const SIZE = 24;
+const SIZE = 20;
+const surfaceH = (x, z) => Math.round(2 + Math.sin(x * 0.4) * 1.2 + Math.cos(z * 0.35) * 1.2);
 for (let x = 0; x < SIZE; x++) {
   for (let z = 0; z < SIZE; z++) {
-    const h = Math.round(2 + Math.sin(x * 0.4) * 1.2 + Math.cos(z * 0.35) * 1.2);
+    const h = surfaceH(x, z);
     for (let y = 0; y <= h; y++) {
       const type = y === h ? 1 : (y > h - 2 ? 2 : 3);
       addBlock(x, y, z, type);
     }
   }
 }
+
+// --- a few very simple trees: wood trunk + a small leaf blob ---
+function plantTree(x, z, trunk) {
+  const base = surfaceH(x, z) + 1;
+  for (let i = 0; i < trunk; i++) addBlock(x, base + i, z, 4);
+  const top = base + trunk;
+  for (let dx = -1; dx <= 1; dx++)
+    for (let dz = -1; dz <= 1; dz++)
+      for (let dy = -1; dy <= 0; dy++) addBlock(x + dx, top + dy, z + dz, 5);
+  addBlock(x, top + 1, z, 5); // little cap
+}
+plantTree(5, 6, 3);
+plantTree(13, 4, 4);
+plantTree(10, 14, 3);
 
 // --- controls & player ---
 const controls = new PointerLockControls(camera, renderer.domElement);

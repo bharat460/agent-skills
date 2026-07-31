@@ -311,33 +311,87 @@ const SKY = new THREE.Color(0x8fc6ff);
 scene.background = new THREE.Color(0xcfe6ff);
 scene.fog = new THREE.FogExp2(0xcfe6ff, 0.016);
 
-// ---- gradient sky dome with a soft sun glow (threejs-shaders skill) ----
-const SUN_DIR = new THREE.Vector3(60, 90, 30).normalize();
+// ---- gradient sky dome with atmospheric sun glow (threejs-shaders skill) ----
+const SUN_DIR = new THREE.Vector3(52, 78, 34).normalize();
 const skyDome = new THREE.Mesh(
-  new THREE.SphereGeometry(420, 32, 16),
+  new THREE.SphereGeometry(440, 40, 20),
   new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite:false, fog:false,
     uniforms:{
-      uTop:{value:new THREE.Color(0x1f5fc4)},   // zenith — deep blue
-      uMid:{value:new THREE.Color(0x74b6ff)},   // upper sky
-      uHorizon:{value:new THREE.Color(0xdcefff)}, // pale horizon
+      uTop:{value:new THREE.Color(0x1a55bf)},     // zenith — deep blue
+      uMid:{value:new THREE.Color(0x5fa8f7)},     // upper sky
+      uHorizon:{value:new THREE.Color(0xe6f2ff)}, // pale horizon haze
+      uWarm:{value:new THREE.Color(0xffe6b0)},    // warm air near the sun
       uSun:{value:SUN_DIR.clone()},
     },
     vertexShader:`varying vec3 vDir; void main(){ vDir=normalize(position);
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-    fragmentShader:`varying vec3 vDir; uniform vec3 uTop,uMid,uHorizon,uSun;
+    fragmentShader:`varying vec3 vDir; uniform vec3 uTop,uMid,uHorizon,uWarm,uSun;
       void main(){
         float h=clamp(vDir.y*0.5+0.5,0.0,1.0);
-        vec3 col = h<0.5 ? mix(uHorizon,uMid,pow(h*2.0,0.8))
-                         : mix(uMid,uTop,pow((h-0.5)*2.0,1.2));
+        vec3 col = h<0.5 ? mix(uHorizon,uMid,pow(h*2.0,0.75))
+                         : mix(uMid,uTop,pow((h-0.5)*2.0,1.25));
         float d=max(dot(vDir,uSun),0.0);
-        col += vec3(1.0,0.86,0.62)*pow(d,7.0)*0.28;   // broad glow
-        col += vec3(1.0,0.95,0.82)*pow(d,220.0)*0.9;  // sun disc
+        // warm the sky gently toward the sun + a low horizon haze band
+        col = mix(col, uWarm, pow(d,5.0)*0.16);
+        col = mix(col, uHorizon, smoothstep(0.14,0.0,h)*0.5);
+        col += vec3(1.0,0.82,0.50)*pow(d,26.0)*0.30;   // tight warm halo
         gl_FragColor=vec4(col,1.0);
       }`,
   })
 );
 scene.add(skyDome);
+
+/* ---- glowing sun sprite (threejs-textures skill) ---- */
+function makeSunTexture(){
+  const S=160, cv=document.createElement("canvas"); cv.width=cv.height=S;
+  const c=cv.getContext("2d"), g=c.createRadialGradient(S/2,S/2,0,S/2,S/2,S/2);
+  g.addColorStop(0.00,"rgba(255,251,240,1)");
+  g.addColorStop(0.30,"rgba(255,243,208,0.95)"); // solid-ish disc
+  g.addColorStop(0.40,"rgba(255,230,175,0.55)"); // quick falloff to a thin halo
+  g.addColorStop(0.62,"rgba(255,205,135,0.14)");
+  g.addColorStop(1.00,"rgba(255,200,130,0)");
+  c.fillStyle=g; c.fillRect(0,0,S,S);
+  const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const sunSprite=new THREE.Sprite(new THREE.SpriteMaterial({ map:makeSunTexture(),
+  transparent:true, blending:THREE.NormalBlending, depthWrite:false, depthTest:true, fog:false }));
+sunSprite.scale.set(34,34,1); sunSprite.renderOrder=1; scene.add(sunSprite);
+
+/* ---- drifting pixel clouds (tileable value-noise, NearestFilter for the blocky look) ---- */
+function makeCloudTexture(seed, cover){
+  const S=256, N=12, r=mulberry32(seed>>>0);
+  const g=new Float32Array(N*N); for(let i=0;i<g.length;i++) g[i]=r();
+  const at=(x,y)=>g[(((y%N)+N)%N)*N + (((x%N)+N)%N)];
+  const sm=(a,b,t)=>a+(b-a)*(t*t*(3-2*t));
+  const noise=(u,v)=>{ const xi=Math.floor(u),yi=Math.floor(v),xf=u-xi,yf=v-yi;
+    return sm(sm(at(xi,yi),at(xi+1,yi),xf), sm(at(xi,yi+1),at(xi+1,yi+1),xf), yf); };
+  const fbm=(u,v)=>{ let a=0,amp=0.6,f=1,n=0; for(let o=0;o<4;o++){ a+=amp*noise(u*f,v*f); n+=amp; amp*=0.5; f*=2; } return a/n; };
+  const cv=document.createElement("canvas"); cv.width=cv.height=S; const c=cv.getContext("2d");
+  const img=c.createImageData(S,S), d=img.data;
+  for(let y=0;y<S;y++) for(let x=0;x<S;x++){
+    const v=fbm(x/S*N, y/S*N);
+    let a=THREE.MathUtils.smoothstep(v, cover, cover+0.16);
+    const i=(y*S+x)*4; const shade=235+Math.floor((v-0.5)*20);
+    d[i]=255; d[i+1]=255; d[i+2]=Math.min(255,shade); d[i+3]=Math.floor(a*240);
+  }
+  c.putImageData(img,0,0);
+  const t=new THREE.CanvasTexture(cv);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter; t.generateMipmaps=false;
+  t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+}
+function makeCloudLayer(seed, cover, y, rep, opacity){
+  const m=new THREE.MeshBasicMaterial({ map:makeCloudTexture(seed,cover),
+    transparent:true, opacity, depthWrite:false, fog:false, side:THREE.DoubleSide });
+  m.map.repeat.set(rep,rep);
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800), m);
+  mesh.rotation.x=-Math.PI/2; mesh.position.y=y; mesh.renderOrder=0;
+  scene.add(mesh); return mesh;
+}
+const cloudLo=makeCloudLayer(20240607, 0.52, WY+26, 7, 0.92);  // main deck
+const cloudHi=makeCloudLayer(77123, 0.60, WY+40, 4, 0.55);      // thin higher wisps
 
 const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.1, 1000);
 
@@ -627,7 +681,7 @@ function startWorld(seedStr){
   document.getElementById("load").style.display="block";
   document.getElementById("load").textContent="generating world…";
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    generate(seedStr); buildAll(); spawn();
+    generate(seedStr); buildAll(); spawn(); spawnAnimals(9);
     document.getElementById("load").style.display="none";
     playBtn.style.display="inline-block";
     document.getElementById("keys").style.display="flex";
@@ -639,6 +693,108 @@ function startWorld(seedStr){
 addEventListener("resize",()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); });
 
+/* ============================================================
+   ANIMALS — blocky wildlife that wanders the surface.
+   Object3D hierarchy (fundamentals) + a little procedural motion:
+   hip-pivoted legs swing while walking, the herd follows terrain
+   height and turns away from water and the world edge.
+   ============================================================ */
+const animals=[];
+const aMat=(hex)=>new THREE.MeshLambertMaterial({color:hex});
+function aBox(w,h,d,mat,x,y,z){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; return m;
+}
+// topmost solid (non-water) block in a column, or -1 if water/empty on top
+function columnTop(x,z){
+  for(let y=WY-1;y>=1;y--){ const b=get(x,y,z); if(b!==AIR) return (b===WATER)?-1:y; }
+  return -1;
+}
+
+function buildQuadruped(c){
+  const g=new THREE.Group();
+  const bodyM=aMat(c.body), headM=aMat(c.head), legM=aMat(c.leg);
+  const legH=c.legH, hipY=legH, bodyY=legH+c.bh/2;
+  g.add(aBox(c.bw,c.bh,c.bl,bodyM,0,bodyY,0));
+  // head at the front (+z), slightly above the body
+  const head=aBox(c.hw,c.hh,c.hd,headM,0,bodyY+c.bh*0.25,c.bl/2+c.hd/2-0.06);
+  g.add(head);
+  g.add(aBox(c.hw*0.6,c.hh*0.4,0.12,aMat(c.snout),0,bodyY+c.bh*0.10,c.bl/2+c.hd)); // snout
+  if(c.ears){ for(const s of [-1,1]) g.add(aBox(0.14,0.14,0.08,headM,s*c.hw*0.42,bodyY+c.bh*0.55,c.bl/2+c.hd*0.4)); }
+  // four hip-pivoted legs
+  const legs=[], lx=c.bw/2-c.legW/2, lz=c.bl/2-c.legW/2;
+  for(const [sx,sz] of [[-lx,lz],[lx,lz],[-lx,-lz],[lx,-lz]]){
+    const geo=new THREE.BoxGeometry(c.legW,legH,c.legW); geo.translate(0,-legH/2,0);
+    const leg=new THREE.Mesh(geo,legM); leg.position.set(sx,hipY,sz);
+    leg.castShadow=true; g.add(leg); legs.push(leg);
+  }
+  g.userData={legs,head,height:legH+c.bh};
+  return g;
+}
+function buildChicken(c){
+  const g=new THREE.Group();
+  const bodyM=aMat(0xf4f2ec), legH=0.22, bodyY=legH+0.22;
+  g.add(aBox(0.34,0.4,0.5,bodyM,0,bodyY,0));
+  g.add(aBox(0.3,0.3,0.28,bodyM,0,bodyY+0.28,0.24));        // head
+  g.add(aBox(0.12,0.1,0.14,aMat(0xf2a43a),0,bodyY+0.26,0.42)); // beak
+  g.add(aBox(0.16,0.14,0.1,aMat(0xd6473a),0,bodyY+0.5,0.18));  // comb
+  const legs=[];
+  for(const sx of [-0.1,0.1]){ const geo=new THREE.BoxGeometry(0.07,legH,0.07); geo.translate(0,-legH/2,0);
+    const leg=new THREE.Mesh(geo,aMat(0xf2a43a)); leg.position.set(sx,legH,0); leg.castShadow=true; g.add(leg); legs.push(leg); }
+  g.userData={legs,head:null,height:legH+0.44};
+  return g;
+}
+const KINDS={
+  cow:  ()=>buildQuadruped({body:0xf3efe6,head:0x6b4a2b,leg:0x4a3524,snout:0xd9a9a0,ears:true,
+          bw:0.9,bh:0.72,bl:1.32,hw:0.56,hh:0.54,hd:0.5,legH:0.62,legW:0.24}),
+  pig:  ()=>buildQuadruped({body:0xe79aa2,head:0xe79aa2,leg:0xc9707a,snout:0xcf5f6d,ears:true,
+          bw:0.82,bh:0.64,bl:1.12,hw:0.5,hh:0.48,hd:0.46,legH:0.42,legW:0.22}),
+  sheep:()=>buildQuadruped({body:0xece9e2,head:0x33302c,leg:0x33302c,snout:0x33302c,ears:false,
+          bw:1.0,bh:0.86,bl:1.2,hw:0.44,hh:0.44,hd:0.42,legH:0.5,legW:0.22}),
+  chicken: ()=>buildChicken(),
+};
+
+function clearAnimals(){ for(const a of animals){ scene.remove(a.g);
+  a.g.traverse(o=>{ if(o.isMesh){ o.geometry.dispose(); } }); } animals.length=0; }
+function spawnAnimals(n){
+  clearAnimals();
+  const roster=["cow","cow","sheep","sheep","pig","chicken","chicken","cow"];
+  for(let i=0;i<n;i++){
+    const kind=roster[i%roster.length];
+    let x,z,top,tries=0;
+    do{ x=2+Math.floor(RNG()*(WX-4)); z=2+Math.floor(RNG()*(WZ-4)); top=columnTop(x,z); }
+    while(top<=SEA && ++tries<50);
+    if(top<=SEA) continue;
+    const g=KINDS[kind]();
+    const a={g,kind,x:x+0.5,z:z+0.5,y:top+1,dir:RNG()*Math.PI*2,spd:0,timer:RNG()*2,walk:0,
+      legs:g.userData.legs,head:g.userData.head};
+    g.position.set(a.x,a.y,a.z); g.rotation.y=a.dir; scene.add(g); animals.push(a);
+  }
+}
+function updateAnimals(dt){
+  for(const a of animals){
+    a.timer-=dt;
+    if(a.timer<=0){
+      if(RNG()<0.38){ a.spd=0; a.timer=1+RNG()*2.5; }                       // graze / idle
+      else { a.spd=(a.kind==="chicken"?1.5:1.1)+RNG()*0.7; a.dir+=(RNG()-0.5)*1.7; a.timer=1.5+RNG()*2.6; }
+    }
+    if(a.spd>0){
+      const nx=a.x+Math.sin(a.dir)*a.spd*dt, nz=a.z+Math.cos(a.dir)*a.spd*dt;
+      const top=columnTop(Math.floor(nx),Math.floor(nz));
+      if(top>SEA && Math.abs((top+1)-a.y)<=1.6 && nx>1.5&&nx<WX-1.5&&nz>1.5&&nz<WZ-1.5){
+        a.x=nx; a.z=nz; a.y=top+1; a.walk+=a.spd*dt*7;
+      } else { a.dir+=2.1+RNG()*1.2; a.spd=0.5; }   // blocked → turn away
+    }
+    a.g.position.set(a.x,a.y,a.z);
+    a.g.rotation.y += (a.dir - a.g.rotation.y)*Math.min(1,dt*8);  // ease toward heading
+    const sw=a.spd>0?Math.sin(a.walk)*0.5:0;
+    if(a.legs&&a.legs.length===4){ a.legs[0].rotation.x=sw; a.legs[1].rotation.x=-sw;
+      a.legs[2].rotation.x=-sw; a.legs[3].rotation.x=sw; }
+    else if(a.legs){ a.legs[0].rotation.x=sw; a.legs[1].rotation.x=-sw; }
+    if(a.head) a.head.rotation.x=Math.sin(a.walk*0.5)*(a.spd>0?0.07:0.02);
+  }
+}
+
 /* ---------- main loop ---------- */
 const clock=new THREE.Clock();
 let fps=0,acc=0,frames=0;
@@ -647,6 +803,13 @@ function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),0.05);
   skyDome.position.copy(camera.position);
+  // sun sits far along the sun direction; clouds drift and follow overhead
+  sunSprite.position.copy(camera.position).addScaledVector(SUN_DIR, 360);
+  cloudLo.position.x=camera.position.x; cloudLo.position.z=camera.position.z;
+  cloudHi.position.x=camera.position.x; cloudHi.position.z=camera.position.z;
+  cloudLo.material.map.offset.x += dt*0.0032;
+  cloudHi.material.map.offset.x += dt*0.0018; cloudHi.material.map.offset.y += dt*0.0007;
+  updateAnimals(dt);
   if(controls.isLocked){ physics(dt); updateTarget();
     // keep the sun shadow box near the player
     sun.position.set(player.position.x+60, 90, player.position.z+30);
