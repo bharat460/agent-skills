@@ -141,6 +141,105 @@
   .steps .s code{font-family:var(--mono);color:var(--ink);font-size:.84em}
   @media(max-width:720px){.steps{grid-template-columns:1fr}}
 
+  /* interactive skill flow (qa-source-driven-development) */
+  .flowhead{font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--gold);margin:30px 0 14px;display:flex;align-items:center;gap:12px}
+  .flowhead .ln{height:1px;flex:1;background:var(--line);max-width:120px}
+
+  .qaflow{margin-top:4px}
+  .qf-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+  .qf-play{font-family:var(--mono);font-size:.78rem;color:#161006;background:var(--gold);border:none;
+    border-radius:999px;padding:10px 18px;cursor:pointer;font-weight:700;letter-spacing:.01em;
+    display:inline-flex;align-items:center;gap:8px;transition:transform .15s,box-shadow .2s;
+    box-shadow:0 8px 22px -8px rgba(230,180,80,.65)}
+  .qf-play:hover{transform:translateY(-1px);box-shadow:0 12px 26px -8px rgba(230,180,80,.8)}
+  .qf-play .ic{font-size:.72em;line-height:1}
+  .qf-hint{font-family:var(--mono);font-size:.72rem;color:var(--faint);letter-spacing:.04em}
+  .qf-hint b{color:var(--muted);font-weight:400}
+
+  .qf-track{display:flex;flex-direction:column}
+  .qf-phase{font-family:var(--mono);font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--faint);margin:20px 0 11px;transition:color .35s}
+  .qf-phase:first-child{margin-top:0}
+  .qf-phase b{font-weight:400;color:var(--muted)}
+  .qf-phase.on,.qf-phase.on b{color:var(--gold)}
+
+  .qf-node{width:100%;text-align:left;cursor:pointer;display:flex;gap:15px;align-items:flex-start;
+    border:1px solid var(--line);border-radius:14px;padding:15px 18px;background:var(--bg-2);
+    color:inherit;font:inherit;position:relative;overflow:hidden;
+    transition:border-color .35s,background .35s,transform .25s,box-shadow .35s}
+  .qf-node:hover{transform:translateX(3px);border-color:var(--line-2)}
+  .qf-badge{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+    font-family:var(--mono);font-size:.74rem;color:var(--faint);border:1px solid var(--line-2);
+    background:var(--bg);transition:color .35s,background .35s,border-color .35s,box-shadow .35s}
+  .qf-body{flex:1;min-width:0}
+  .qf-t{display:block;font-weight:600;font-size:1rem;color:var(--ink)}
+  .qf-d{display:block;color:var(--muted);font-size:.9rem;margin-top:3px}
+  .qf-more{display:block;max-height:0;opacity:0;overflow:hidden;color:var(--muted);font-size:.87rem;
+    line-height:1.7;border-left:2px solid var(--gold-2);padding-left:0;margin-top:0;
+    transition:max-height .45s ease,opacity .4s,margin-top .4s,padding-left .4s}
+  .qf-more b{color:var(--ink);font-weight:600}
+  .qf-more code{font-family:var(--mono);color:var(--gold);font-size:.92em}
+  .qf-node.open .qf-more{max-height:220px;opacity:1;margin-top:12px;padding-left:13px}
+
+  /* node states */
+  .qf-node.done{border-color:rgba(230,180,80,.26)}
+  .qf-node.done .qf-badge{color:var(--gold);border-color:var(--gold-2)}
+  .qf-node.active{border-color:var(--gold);
+    background:linear-gradient(120deg,var(--gold-soft),transparent 62%);
+    box-shadow:0 0 0 1px var(--gold),0 20px 44px -24px rgba(230,180,80,.85)}
+  .qf-node.active .qf-badge{color:#161006;background:var(--gold);border-color:var(--gold);
+    box-shadow:0 0 14px 1px rgba(230,180,80,.6)}
+  .qf-node.key .qf-t::after{content:"the contract";font-family:var(--mono);font-size:.58rem;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-2);
+    border-radius:999px;padding:2px 8px;margin-left:10px;vertical-align:2px;white-space:nowrap}
+  .qf-node.active::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(100deg,transparent 20%,rgba(230,180,80,.16),transparent 80%);
+    transform:translateX(-120%);animation:qfsweep 1.2s ease}
+  @keyframes qfsweep{to{transform:translateX(120%)}}
+
+  /* connectors */
+  .qf-link{height:24px;margin-left:33px;position:relative;width:2px;background:var(--line);
+    transition:background .35s}
+  .qf-link.done{background:var(--gold-2)}
+  .qf-link i{position:absolute;left:50%;top:0;width:8px;height:8px;border-radius:50%;background:var(--gold);
+    transform:translate(-50%,-4px) scale(0);opacity:0;box-shadow:0 0 12px 2px rgba(230,180,80,.8)}
+  .qf-link.flow i{animation:qfdrop .8s ease}
+  @keyframes qfdrop{0%{opacity:1;transform:translate(-50%,-4px) scale(1)}
+    100%{opacity:1;transform:translate(-50%,20px) scale(1)}}
+
+  /* guardrail loop region */
+  .qf-loop{position:relative;border:1px dashed var(--gold-2);border-radius:16px;
+    padding:14px 60px 16px 14px;background:rgba(230,180,80,.045);transition:box-shadow .4s,border-color .4s}
+  .qf-loop.looping{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold-2),0 0 44px -18px rgba(230,180,80,.95)}
+  .qf-loop .qf-tag{font-family:var(--mono);font-size:.64rem;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--gold);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .qf-loop .qf-tag .sp{display:inline-block;font-size:1.05em}
+  .qf-loop.looping .qf-tag .sp{animation:qfspin 1.1s linear infinite}
+  @keyframes qfspin{to{transform:rotate(360deg)}}
+  .qf-loop .qf-node{background:var(--bg)}
+  .qf-loop .qf-link{margin-left:33px}
+  /* return rail on the right of the loop */
+  .qf-return{position:absolute;top:44px;right:22px;bottom:16px;width:22px;pointer-events:none}
+  .qf-return::before{content:"";position:absolute;top:2px;bottom:0;right:9px;width:2px;
+    background-image:linear-gradient(var(--gold-2) 0 6px,transparent 6px 12px);background-size:2px 12px;
+    opacity:.45;transition:opacity .35s}
+  .qf-return::after{content:"";position:absolute;top:0;right:4px;width:8px;height:8px;
+    border-top:2px solid var(--gold-2);border-left:2px solid var(--gold-2);transform:rotate(45deg);opacity:.45;
+    transition:opacity .35s,border-color .35s}
+  .qf-return .rk{position:absolute;bottom:0;right:14px;transform:rotate(180deg);writing-mode:vertical-rl;
+    font-family:var(--mono);font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-2);
+    white-space:nowrap;transition:color .35s}
+  .qf-loop.looping .qf-return::before{opacity:1;animation:qfflowup .55s linear infinite}
+  .qf-loop.looping .qf-return::after,.qf-loop.looping .qf-return .rk{opacity:1;border-color:var(--gold);color:var(--gold)}
+  @keyframes qfflowup{to{background-position:0 -12px}}
+
+  @media(max-width:720px){
+    .qf-loop{padding-right:40px}
+    .qf-return .rk{display:none}
+    .qf-node.key .qf-t::after{display:inline-block;margin-left:0;margin-top:6px}
+  }
+
   /* ponytail: code before/after */
   .codecompare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:34px;align-items:stretch}
   .codecompare .codecard{margin-top:0;display:flex;flex-direction:column}
@@ -236,7 +335,7 @@
     <a class="brand" href="#top"><span class="k">S</span> Skills, demonstrated</a>
     <nav class="links">
       <a href="#what">what</a><a href="#skillmd">skill.md</a><a href="#install">install</a>
-      <a href="#alonzo">alonzo</a><a href="#dvitva">dvitva</a><a href="#minecraft">voxel</a><a href="#ponytail">ponytail</a>
+      <a href="#alonzo">alonzo</a><a href="#dvitva">dvitva</a><a href="#minecraft">voxel</a><a href="#ponytail">ponytail</a><a href="#create">create</a>
     </nav>
   </div>
 </header>
@@ -527,16 +626,138 @@ for anyone else's...
     </div>
   </section>
 
-  <!-- 08 TAKEAWAY -->
+  <!-- 08 SKILL CREATOR — author your own -->
+  <section class="chapter" id="create">
+    <div class="wrap">
+      <div class="ch-tag rise"><span class="num">08</span><span>Make your own · Skill creator</span><span class="ln"></span></div>
+      <h2 class="ch-title rise">The catalog isn't the limit. You can write your own.</h2>
+      <p class="lead rise">Everything so far was someone else's skill. But a skill is just a folder with a
+        <span class="mono gold">SKILL.md</span> inside — so the know-how <em>you</em> keep re-explaining to the agent
+        can become one too. Here's one I built.</p>
+
+      <div class="callout rise">
+        <div class="h">★ my skill</div>
+        <h3><span class="mono">qa-source-driven-development</span></h3>
+        <p>An end-to-end workflow for building a feature or fixing a bug with QA as the <em>guardrail, not an
+          afterthought</em>. Before any code, it defines what success means and writes the tests that prove it —
+          then builds the smallest correct change grounded in the real source, and loops the suite until it's green
+          with no regressions.</p>
+      </div>
+
+      <div class="flowhead rise"><span>how the skill runs</span><span class="ln"></span></div>
+
+      <div class="qaflow rise" id="qaflow">
+        <div class="qf-bar">
+          <button class="qf-play" id="qfPlay" type="button"><span class="ic">▶</span> <span class="lbl">Play the workflow</span></button>
+          <span class="qf-hint">or <b>tap any step</b> to open it</span>
+        </div>
+
+        <div class="qf-track">
+          <div class="qf-phase" data-range="0,2">Phase 1 · <b>Capture the goal</b></div>
+          <button class="qf-node" type="button">
+            <span class="qf-badge">01</span>
+            <span class="qf-body"><span class="qf-t">Read the repo</span>
+              <span class="qf-d">Orient in the codebase before asking a single question.</span>
+              <span class="qf-more">Reads <code>README</code> / <code>AGENTS.md</code>, the project layout, whether a QA suite already exists, and which framework version is in play — before asking anything.</span>
+            </span>
+          </button>
+          <div class="qf-link"><i></i></div>
+          <button class="qf-node" type="button">
+            <span class="qf-badge">02</span>
+            <span class="qf-body"><span class="qf-t">Capture the goal</span>
+              <span class="qf-d">Feature or bug? Pin the exact expected behavior.</span>
+              <span class="qf-more"><b>Feature</b> → what it does, who triggers it, inputs/outputs, edge &amp; error cases. <b>Bug</b> → observed vs. expected, steps to reproduce, logs. Reuses any existing spec or golden file as the contract.</span>
+            </span>
+          </button>
+          <div class="qf-link"><i></i></div>
+          <button class="qf-node" type="button">
+            <span class="qf-badge">03</span>
+            <span class="qf-body"><span class="qf-t">Pick the metric</span>
+              <span class="qf-d">Agree what success means — real target, no vanity metric.</span>
+              <span class="qf-more">Voice → task-completion accuracy · API → correctness + error-rate + latency · pipeline → correctness + throughput · UI → task success + no console errors. Never chase a vanity metric.</span>
+            </span>
+          </button>
+          <div class="qf-link"><i></i></div>
+
+          <div class="qf-phase" data-range="3,3">Phase 2 · <b>The contract</b></div>
+          <button class="qf-node key" type="button">
+            <span class="qf-badge">04</span>
+            <span class="qf-body"><span class="qf-t">Write the full-suite QA spec</span>
+              <span class="qf-d">Tests come <em>before</em> code — new behavior <em>and</em> the old it must not break.</span>
+              <span class="qf-more">Tests for the happy path, edge cases, error handling, and adjacent flows — then extends the <em>whole</em> suite so the change can't silently break existing behavior.</span>
+            </span>
+          </button>
+          <div class="qf-link"><i></i></div>
+
+          <div class="qf-phase" data-range="4,6">Phase 3 · <b>Build &amp; prove</b> — the guardrail loop</div>
+          <div class="qf-loop">
+            <div class="qf-tag"><span class="sp">↺</span> the guardrail loop — repeats until green, no regressions</div>
+            <button class="qf-node" type="button">
+              <span class="qf-badge">05</span>
+              <span class="qf-body"><span class="qf-t">Build or fix</span>
+                <span class="qf-d">Smallest correct change: root cause, minimal diff, reuse first.</span>
+                <span class="qf-more">Baseline the suite once, then the minimalism ladder: does it need to exist? reuse it? stdlib? built-in? existing dep? one line? Fix the real code — not the tests — at the root cause, grepping every caller first.</span>
+              </span>
+            </button>
+            <div class="qf-link"><i></i></div>
+            <button class="qf-node" type="button">
+              <span class="qf-badge">06</span>
+              <span class="qf-body"><span class="qf-t">Run QA &amp; show behavior</span>
+                <span class="qf-d">Prove it against the suite — and demo it to the user.</span>
+                <span class="qf-more">Focused tests while iterating; a full checkpoint only on meaningful progress. Then it <em>shows</em> the behavior — a sample run, request/response, or conversation — so mismatches surface early.</span>
+              </span>
+            </button>
+            <div class="qf-link"><i></i></div>
+            <button class="qf-node" type="button">
+              <span class="qf-badge">07</span>
+              <span class="qf-body"><span class="qf-t">Report &amp; compare</span>
+                <span class="qf-d">Metric vs. baseline — a regression routes straight back to 05.</span>
+                <span class="qf-more">A mini bug report (observed · expected · root-cause · evidence) and an iteration log: metric vs. baseline, how close we are, what's left. Any regression sends it back to step 05.</span>
+              </span>
+            </button>
+            <div class="qf-return"><span class="rk">↑ back to 05</span></div>
+          </div>
+          <div class="qf-link"><i></i></div>
+
+          <div class="qf-phase" data-range="7,7">Phase 4 · <b>Ship</b></div>
+          <button class="qf-node" type="button">
+            <span class="qf-badge">08</span>
+            <span class="qf-body"><span class="qf-t">Final verify → hand off</span>
+              <span class="qf-d">Green everywhere, then it's yours to commit — the agent never pushes.</span>
+              <span class="qf-more">Full-suite verify when shared code changed, focused when it's isolated — the final run is never skipped. It may commit locally if you asked, but it <em>never pushes</em>. That part is yours.</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="metric rise" style="margin-top:22px">
+        <span class="m"><b>QA</b> is the contract</span>
+        <span class="m"><b>full-suite</b> coverage</span>
+        <span class="m">fix the <b>root cause</b>, not the test</span>
+        <span class="m"><b>right-sized</b> diff</span>
+        <span class="m">agent <b>never pushes</b></span>
+      </div>
+
+      <div class="flowhead rise"><span>and any skill is authored the same way</span><span class="ln"></span></div>
+      <div class="steps rise">
+        <div class="s"><div class="k">01 · create</div><p>Make a folder in <code>~/.claude/skills/</code> named for the skill.</p></div>
+        <div class="s"><div class="k">02 · write SKILL.md</div><p>Frontmatter <code>name</code> + <code>description</code>, then the know-how in plain Markdown.</p></div>
+        <div class="s"><div class="k">03 · it just loads</div><p>Next session the agent reads the description and reaches for it when it fits.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 TAKEAWAY -->
   <section class="chapter" id="takeaway">
     <div class="wrap">
-      <div class="ch-tag rise"><span class="num">08</span><span>The takeaway</span><span class="ln"></span></div>
+      <div class="ch-tag rise"><span class="num">09</span><span>The takeaway</span><span class="ln"></span></div>
       <h2 class="ch-title rise">Skills don't change the model. They change what it knows walking in.</h2>
       <div class="take rise">
         <div class="t"><div class="n">01 · one skill</div><h3>Alonzo</h3><p>A single named skill turned a template into a designed identity.</p></div>
         <div class="t"><div class="n">02 · found &amp; combined</div><h3>Dvitva</h3><p>The agent discovered several skills with find-skills and used them together.</p></div>
         <div class="t"><div class="n">03 · a new domain</div><h3>Voxel game</h3><p>Domain skills carried the knowledge a working game needs.</p></div>
         <div class="t"><div class="n">04 · the other direction</div><h3>Ponytail</h3><p>A skill can also make the agent write less — discipline, not just decoration.</p></div>
+        <div class="t"><div class="n">05 · make your own</div><h3>Your skill</h3><p>Author a SKILL.md and hand the agent your know-how — like <span class="mono">qa-source-driven-development</span>.</p></div>
       </div>
     </div>
   </section>
@@ -624,6 +845,84 @@ for anyone else's...
     tio.observe(term);
     // backstop start
     setTimeout(()=>{if(!started){started=true;tio.disconnect();play();}},4000);
+  })();
+
+  /* ---- interactive QA-source-driven flow ---- */
+  (function(){
+    const flow=document.getElementById("qaflow"); if(!flow) return;
+    const nodes=[...flow.querySelectorAll(".qf-node")];
+    const links=[...flow.querySelectorAll(".qf-link")];
+    const phases=[...flow.querySelectorAll(".qf-phase")];
+    const loop=flow.querySelector(".qf-loop");
+    const btn=document.getElementById("qfPlay");
+    const lbl=btn.querySelector(".lbl"), ic=btn.querySelector(".ic");
+    const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // walk order — the guardrail loop (05,06,07 = idx 4,5,6) runs twice before shipping
+    const order=[0,1,2,3,4,5,6,4,5,6,7];
+    let pos=-1, timer=null, playing=false;
+
+    function ranges(i){ phases.forEach(p=>{ const[a,b]=p.dataset.range.split(",").map(Number);
+      p.classList.toggle("on", i>=a&&i<=b); }); }
+
+    function paint(i, back){
+      nodes.forEach((n,k)=>{ n.classList.toggle("done",k<i); n.classList.toggle("active",k===i);
+        n.classList.toggle("open",k===i); });
+      links.forEach((l,k)=>l.classList.toggle("done",k<i));
+      loop.classList.toggle("looping", (i>=4&&i<=6));
+      ranges(i);
+      if(!reduce){ const li=i-1; if(li>=0&&links[li]){ links[li].classList.remove("flow");
+        void links[li].offsetWidth; links[li].classList.add("flow"); } }
+    }
+
+    function setBtn(state){ // "play" | "pause" | "replay"
+      if(state==="pause"){ ic.textContent="❚❚"; lbl.textContent="Pause"; }
+      else if(state==="replay"){ ic.textContent="↻"; lbl.textContent="Replay the workflow"; }
+      else { ic.textContent="▶"; lbl.textContent="Play the workflow"; }
+    }
+
+    function stop(){ clearTimeout(timer); timer=null; playing=false; }
+
+    function tick(){
+      pos++;
+      if(pos>=order.length){ stop(); setBtn("replay"); return; }
+      const i=order[pos], back = pos>0 && order[pos]<order[pos-1];
+      paint(i, back);
+      timer=setTimeout(tick, 2500);
+    }
+
+    function start(){ stop(); nodes.forEach(n=>n.classList.remove("open","active","done"));
+      pos=-1; playing=true; setBtn("pause"); tick(); }
+
+    btn.addEventListener("click", ()=>{
+      if(playing){ stop(); setBtn("play"); return; }
+      start();
+    });
+
+    // click a node → jump there, pause the walk, toggle its detail
+    nodes.forEach((n,idx)=>n.addEventListener("click", ()=>{
+      if(playing){ stop(); setBtn("play"); }
+      if(n.classList.contains("active")){ n.classList.toggle("open"); return; }
+      nodes.forEach((m,k)=>{ m.classList.toggle("done",k<idx); m.classList.toggle("active",k===idx);
+        m.classList.toggle("open",k===idx); });
+      links.forEach((l,k)=>l.classList.toggle("done",k<idx));
+      loop.classList.toggle("looping", idx>=4&&idx<=6);
+      ranges(idx); pos=order.indexOf(idx);
+    }));
+
+    // auto-play when you scroll to the section; re-arm after it leaves view so
+    // coming back to it starts the walkthrough again.
+    if(!reduce){
+      let armed=true;
+      const anchor=flow.querySelector(".qf-bar");
+      const startIO=new IntersectionObserver(es=>es.forEach(e=>{
+        if(e.isIntersecting && armed){ armed=false; start(); }
+      }),{threshold:.75});
+      startIO.observe(anchor);
+      const leaveIO=new IntersectionObserver(es=>es.forEach(e=>{
+        if(!e.isIntersecting){ armed=true; }   // fully out of view → ready to replay on return
+      }),{threshold:0});
+      leaveIO.observe(flow);
+    }
   })();
 </script>
 </body>
